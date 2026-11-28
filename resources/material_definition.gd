@@ -7,6 +7,8 @@ enum Effects {NORMAL, VOLATILE, GAS}
 @export var colours: PackedColorArray
 @export var yields: StringName
 @export var trace_resources: Dictionary[StringName, float]
+@export var speck_colour: Color = Color.TRANSPARENT
+@export_range(0.0, 0.2, 0.005) var speck_chance: float = 0.0
 @export var grain_size: float
 @export var kg_per_cell: float
 @export var effect: Effects

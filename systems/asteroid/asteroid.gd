@@ -14,6 +14,7 @@ const HIT_SEARCH_DISTANCE: float = 6.0
 const HIT_SEARCH_STEP: float = 0.5
 const BLAST_WAVE_SPEED: float = 150.0
 const MAX_BREAKS_PER_FRAME: int = 5
+const MIN_DAMAGE_SHARE: float = 0.1
 const COLLISION_CLEANUP_INSET: float = 0.01
 const AREA_BONUS_PER_RADIUS: float = 0.15
 
@@ -176,6 +177,9 @@ func _add_chunk_damage(chunk: int, amount: float, broken: PackedInt32Array) -> v
 	if not chunks.has_chunk(chunk) or broken.has(chunk):
 		return
 
+	var hardness: float = materials[cells[chunks.members[chunk][0]] - 1].hardness
+	amount = maxf(amount - hardness, amount * MIN_DAMAGE_SHARE)
+
 	chunks.damage[chunk] += amount
 	var fraction: float = chunks.fraction(chunk)
 
@@ -260,7 +264,7 @@ func _contents_of(indices: PackedInt32Array) -> Dictionary[StringName, int]:
 		kg[bulk] = kg.get(bulk, 0.0) + material.kg_per_cell
 
 		for trace: StringName in material.trace_resources:
-			kg[trace] = kg.get(trace, 0.0) + material.kg_per_cell * material.traces[trace] / 100.0
+			kg[trace] = kg.get(trace, 0.0) + material.kg_per_cell * material.trace_resources[trace] / 100.0
 
 	var contents: Dictionary[StringName, int] = {}
 

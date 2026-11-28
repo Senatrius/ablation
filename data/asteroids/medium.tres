@@ -5,7 +5,11 @@
 [ext_resource type="Script" uid="uid://dj00bpyu882fq" path="res://systems/generators/generation_pass.gd" id="2_4cp68"]
 [ext_resource type="Script" uid="uid://cd5dnoko1i4s8" path="res://resources/asteroid_definition.gd" id="3_0djsj"]
 [ext_resource type="Resource" uid="uid://cunpusp2iyg8n" path="res://data/materials/volatile_gas.tres" id="6_4dp3d"]
+[ext_resource type="Resource" uid="uid://dfkc1q0hibebs" path="res://data/materials/minerals/iron.tres" id="6_bhojj"]
+[ext_resource type="Script" uid="uid://nal4k2d4fclk" path="res://systems/generators/ore_vein_pass.gd" id="7_4dp3d"]
 [ext_resource type="Script" uid="uid://c33em3pwdrqaa" path="res://systems/generators/volatile_pocket_pass.gd" id="7_vjrg7"]
+[ext_resource type="Resource" uid="uid://bdfw4gy5go7fr" path="res://data/materials/minerals/copper.tres" id="8_vjrg7"]
+[ext_resource type="Resource" uid="uid://c4n8cq3q4oknn" path="res://data/materials/minerals/gold.tres" id="9_6wau0"]
 
 [sub_resource type="Resource" id="Resource_apae5"]
 script = ExtResource("7_vjrg7")
@@ -14,6 +18,25 @@ count = Vector2i(1, 2)
 radius = Vector2(2, 5)
 depth_range = Vector2(0.3, 0.6)
 metadata/_custom_type_script = "uid://c33em3pwdrqaa"
+
+[sub_resource type="Resource" id="Resource_65260"]
+script = ExtResource("7_4dp3d")
+ore = ExtResource("6_bhojj")
+chance = 0.51
+metadata/_custom_type_script = "uid://nal4k2d4fclk"
+
+[sub_resource type="Resource" id="Resource_1imwn"]
+script = ExtResource("7_4dp3d")
+ore = ExtResource("8_vjrg7")
+chance = 0.36
+metadata/_custom_type_script = "uid://nal4k2d4fclk"
+
+[sub_resource type="Resource" id="Resource_ealgj"]
+script = ExtResource("7_4dp3d")
+ore = ExtResource("9_6wau0")
+chance = 0.21
+min_tier = 1
+metadata/_custom_type_script = "uid://nal4k2d4fclk"
 
 [resource]
 script = ExtResource("3_0djsj")
@@ -27,7 +50,7 @@ gain = 0.2
 octaves = 2
 ladder = ExtResource("1_yvnrh")
 layer_steps = PackedInt32Array(0, 1, 2)
-passes = Array[ExtResource("2_4cp68")]([SubResource("Resource_apae5")])
+passes = Array[ExtResource("2_4cp68")]([SubResource("Resource_apae5"), SubResource("Resource_65260"), SubResource("Resource_1imwn"), SubResource("Resource_ealgj")])
 id = &"medium-asteroid"
 display_name = "Medium Asteroid"
 metadata/_custom_type_script = "uid://cd5dnoko1i4s8"

@@ -2,11 +2,13 @@ class_name AsteroidGenerator extends RefCounted
 
 var materials: Array[MaterialDefinition] = []
 var depth: PackedFloat32Array
+var tier: int = 0
 
 var _data: AsteroidDefinition
 
-func _init(data: AsteroidDefinition, tier: int = 0) -> void:
+func _init(data: AsteroidDefinition, tier_offset: int = 0) -> void:
 	_data = data
+	tier = tier_offset
 	materials = data.resolve_materials(tier)
 
 	assert(materials.size() == data.layer_boundaries.size() + 1,

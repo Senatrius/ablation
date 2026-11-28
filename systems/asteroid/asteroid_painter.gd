@@ -14,11 +14,19 @@ var _size: Vector2i
 var _palettes: Array[PackedColorArray] = []
 var _durabilities: PackedFloat32Array = PackedFloat32Array()
 var _tint: PackedByteArray
+var _speck_colours: PackedColorArray = PackedColorArray()
+var _speck_chances: PackedFloat32Array = PackedFloat32Array()
+var _offset: Vector2i
+var _seed: int
 
 func _init(size: Vector2i, materials: Array[MaterialDefinition], paint_seed: int, offset: Vector2i = Vector2i.ZERO) -> void:
 	_size = size
+	_offset = offset
+	_seed = paint_seed
 
 	for material: MaterialDefinition in materials:
+		_speck_colours.append(material.speck_colour)
+		_speck_chances.append(material.speck_chance)
 		_palettes.append(material.colours)
 		_durabilities.append(maxf(material.durability, 0.001))
 
@@ -57,6 +65,9 @@ func colour_at(cells: PackedByteArray, health: PackedFloat32Array, chunk_ids: Pa
 	var t: float = _tint[i] / 255.0
 	var colour: Color = palette[mini(int(t * palette.size()), palette.size() - 1)]
 
+	if _speck_chances[id - 1] > 0.0 and _hash01(x + _offset.x, y + _offset.y) < _speck_chances[id - 1]:
+		colour = _speck_colours[id - 1]
+
 	if debug_chunks:
 		colour = colour.lerp(Color.from_hsv(fposmod(chunk_ids[i] * 0.618034, 1.0), 0.7, 0.9), 0.6)
 
@@ -69,6 +80,12 @@ func colour_at(cells: PackedByteArray, health: PackedFloat32Array, chunk_ids: Pa
 		colour = colour.darkened(smoothstep(CRACK_START, 1.0, damage) * CRACK_TINT)
 
 	return colour.lerp(HEAT_COLOUR, smoothstep(HEAT_START, 1.0, damage) * HEAT_TINT)
+
+func _hash01(x: int, y: int) -> float:
+	var h: int = (x * 73856093) ^ (y * 19349663) ^ _seed
+	h = (h ^ (h >> 13)) * 1274126177
+
+	return float(h & 0xFFFF) / 65535.0
 
 func _is_edge(cells: PackedByteArray, i: int, x: int, y: int) -> bool:
 	if x == 0 or y == 0 or x == _size.x - 1 or y == _size.y - 1:

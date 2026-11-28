@@ -22,10 +22,14 @@ func _ready() -> void:
 
 	for resource: Resource in ContentLibrary.load_all("res://data/materials"):
 		if resource is MaterialDefinition:
-			var id: StringName = resource.yields if resource.yields != &"" else resource.id
+			var bulk: StringName = resource.yields if resource.yields != &"" else resource.id
 
-			if not known_resources.has(id):
-				known_resources.append(id)
+			if not known_resources.has(bulk):
+				known_resources.append(bulk)
+
+			for trace: StringName in resource.trace_resources:
+				if not known_resources.has(trace):
+					known_resources.append(trace)
 
 	if OS.is_debug_build():
 		_validate_content()

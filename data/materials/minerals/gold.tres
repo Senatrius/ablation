@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="MaterialDefinition" format=3 uid="uid://c4n8cq3q4oknn"]
+
+[ext_resource type="Script" uid="uid://jpym26b3k13k" path="res://resources/material_definition.gd" id="2_cxwmu"]
+
+[resource]
+script = ExtResource("2_cxwmu")
+durability = 8.0
+hardness = 3.0
+colours = PackedColorArray(0.6454972, 0.76200306, 0.25519213, 1, 0.7483782, 0.73156214, 0.24765626, 1, 0.7139479, 0.6620429, 0.19489655, 1)
+yields = &"gold"
+grain_size = 3.0
+kg_per_cell = 0.3
+id = &"gold-ore"
+display_name = "Gold Ore"
+metadata/_custom_type_script = "uid://jpym26b3k13k"

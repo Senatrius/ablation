@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="MaterialDefinition" format=3 uid="uid://broo2g15550iv"]
+
+[ext_resource type="Script" uid="uid://jpym26b3k13k" path="res://resources/material_definition.gd" id="2_65260"]
+
+[resource]
+script = ExtResource("2_65260")
+durability = 4.0
+hardness = 0.8
+colours = PackedColorArray(0.8334744, 0.846657, 0.7978239, 1, 0.84692544, 0.7649447, 0.7271392, 1, 0.7816878, 0.79963726, 0.8115011, 1)
+yields = &"aluminium"
+grain_size = 3.0
+kg_per_cell = 0.8
+id = &"aluminium"
+display_name = "Aluminium"
+metadata/_custom_type_script = "uid://jpym26b3k13k"

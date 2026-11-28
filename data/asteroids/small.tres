@@ -5,7 +5,10 @@
 [ext_resource type="Script" uid="uid://cd5dnoko1i4s8" path="res://resources/asteroid_definition.gd" id="2_uv2hp"]
 [ext_resource type="Script" uid="uid://dj00bpyu882fq" path="res://systems/generators/generation_pass.gd" id="4_j6vh3"]
 [ext_resource type="Resource" uid="uid://cunpusp2iyg8n" path="res://data/materials/volatile_gas.tres" id="5_x4r5b"]
+[ext_resource type="Resource" uid="uid://dfkc1q0hibebs" path="res://data/materials/minerals/iron.tres" id="6_cu7nt"]
 [ext_resource type="Script" uid="uid://c33em3pwdrqaa" path="res://systems/generators/volatile_pocket_pass.gd" id="6_qep1i"]
+[ext_resource type="Script" uid="uid://nal4k2d4fclk" path="res://systems/generators/ore_vein_pass.gd" id="7_cvgxo"]
+[ext_resource type="Resource" uid="uid://bdfw4gy5go7fr" path="res://data/materials/minerals/copper.tres" id="8_o1gnl"]
 
 [sub_resource type="Resource" id="Resource_2rv30"]
 script = ExtResource("6_qep1i")
@@ -15,6 +18,18 @@ count = Vector2i(0, 1)
 radius = Vector2(2, 4)
 depth_range = Vector2(0.4, 0.75)
 metadata/_custom_type_script = "uid://c33em3pwdrqaa"
+
+[sub_resource type="Resource" id="Resource_y1ql0"]
+script = ExtResource("7_cvgxo")
+ore = ExtResource("6_cu7nt")
+chance = 0.62
+metadata/_custom_type_script = "uid://nal4k2d4fclk"
+
+[sub_resource type="Resource" id="Resource_sgwsy"]
+script = ExtResource("7_cvgxo")
+ore = ExtResource("8_o1gnl")
+chance = 0.42
+metadata/_custom_type_script = "uid://nal4k2d4fclk"
 
 [resource]
 script = ExtResource("2_uv2hp")
@@ -28,7 +43,7 @@ gain = 0.3
 octaves = 3
 ladder = ExtResource("1_qep1i")
 layer_steps = PackedInt32Array(0, 1)
-passes = Array[ExtResource("4_j6vh3")]([SubResource("Resource_2rv30")])
+passes = Array[ExtResource("4_j6vh3")]([SubResource("Resource_2rv30"), SubResource("Resource_y1ql0"), SubResource("Resource_sgwsy")])
 id = &"small-asteroid"
 display_name = "Small Asteroid"
 metadata/_custom_type_script = "uid://cd5dnoko1i4s8"

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="MaterialDefinition" format=3 uid="uid://bdfw4gy5go7fr"]
+
+[ext_resource type="Script" uid="uid://jpym26b3k13k" path="res://resources/material_definition.gd" id="1_r8pgd"]
+
+[resource]
+script = ExtResource("1_r8pgd")
+durability = 5.0
+hardness = 1.5
+colours = PackedColorArray(0.66181, 0.45697528, 0.22530988, 1, 0.49834752, 0.569799, 0.42922267, 1, 0.5770597, 0.5121079, 0.38450038, 1)
+yields = &"copper"
+grain_size = 3.0
+kg_per_cell = 1.2
+id = &"copper-ore"
+display_name = "Copper Ore"
+metadata/_custom_type_script = "uid://jpym26b3k13k"

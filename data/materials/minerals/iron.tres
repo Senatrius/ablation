@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="MaterialDefinition" format=3 uid="uid://dfkc1q0hibebs"]
+
+[ext_resource type="Script" uid="uid://jpym26b3k13k" path="res://resources/material_definition.gd" id="1_n2gar"]
+
+[resource]
+script = ExtResource("1_n2gar")
+durability = 4.0
+hardness = 1.0
+colours = PackedColorArray(0.6317425, 0.28956166, 0.1572563, 1, 0.51523525, 0.25368044, 0.11075967, 1, 0.48349482, 0.17361256, 0.11966353, 1)
+yields = &"iron"
+grain_size = 3.0
+kg_per_cell = 1.5
+id = &"iron-ore"
+display_name = "Iron Ore"
+metadata/_custom_type_script = "uid://jpym26b3k13k"

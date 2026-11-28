@@ -7,6 +7,10 @@ script = ExtResource("1_i3pww")
 durability = 50.0
 colours = PackedColorArray(0.20511743, 0.20511743, 0.20511743, 1, 0.2159017, 0.21590173, 0.2159017, 1)
 yields = &"stone"
+trace_resources = Dictionary[StringName, float]({
+&"gold": 0.02,
+&"iron": 0.2
+})
 grain_size = 3.0
 kg_per_cell = 10.0
 density = 120.0
