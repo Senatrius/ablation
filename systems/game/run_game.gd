@@ -43,7 +43,7 @@ func _process(delta: float) -> void:
 
 	if _return_progress >= 1.0:
 		_ending = true
-		Session.end_run(true)
+		Session.end_run(true, _current_contract != null and _current_contract.is_complete())
 
 func _on_player_destroyed() -> void:
 	if _ending:
@@ -52,7 +52,7 @@ func _on_player_destroyed() -> void:
 	_ending = true
 	_hud.show_return_progress(0.0)
 	await get_tree().create_timer(death_delay).timeout
-	Session.end_run(false)
+	Session.end_run(false, _current_contract != null and _current_contract.is_complete())
 
 func _on_contract_changed() -> void:
 	if _current_contract.is_complete():

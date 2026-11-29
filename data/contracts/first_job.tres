@@ -8,12 +8,14 @@
 [sub_resource type="Resource" id="Resource_i45h7"]
 script = ExtResource("2_i45h7")
 position = Vector2(259, 1256)
+instruction = "React coordinates 259, 1256"
 metadata/_custom_type_script = "uid://bipowqi75c7sw"
 
 [sub_resource type="Resource" id="Resource_64jw5"]
 script = ExtResource("3_64jw5")
 resource = &"stone"
 amount_kg = 300.0
+instruction = "Bring back 300 kg of stone"
 metadata/_custom_type_script = "uid://e4nvxyqwm5qr"
 
 [resource]

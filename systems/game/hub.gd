@@ -10,7 +10,7 @@ extends Control
 var _refresh_queued: bool = false
 
 func _ready() -> void:
-	play_button.pressed.connect(Session.start_run)
+	#play_button.pressed.connect(Session.start_run)
 	play_button.pressed.connect(Session.start_contract.bind(Session.find_contract(&"first-job")))
 	refund_button.pressed.connect(Session.refund_upgrades)
 	grant_button.pressed.connect(Session.debug_grant.bind(Mass.from_kg(10)))
