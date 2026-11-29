@@ -7,7 +7,6 @@ var _bodies: Array[Asteroid] = []
 var _start_cells: int = 0
 var _percent: int = 0
 
-
 func _update(run: ContractRun, _delta: float) -> void:
 	for target: Node2D in run.targets(target_tag):
 		if target is Asteroid and not _bodies.has(target):
@@ -52,7 +51,6 @@ func _track(body: Asteroid, original: bool) -> void:
 
 	body.tree_exiting.connect(_untrack.bind(body), CONNECT_ONE_SHOT)
 
-
 func _on_fragment_spawned(fragment: Asteroid) -> void:
 	if not is_complete() and not _bodies.has(fragment):
 		_track(fragment, false)
@@ -60,6 +58,8 @@ func _on_fragment_spawned(fragment: Asteroid) -> void:
 func _untrack(body: Asteroid) -> void:
 	_bodies.erase(body)
 
+func target_tags() -> Array[StringName]:
+	return [target_tag]
 
 func validate(_known_resources: Array[StringName]) -> PackedStringArray:
 	var problems: PackedStringArray = PackedStringArray()

@@ -8,6 +8,10 @@ class_name ContractDefinition extends ContentDefinition
 @export var objectives: Array[Objective] = []
 @export var rewards_kg: Dictionary[StringName, float] = {}
 
+@export_group("Stage")
+@export_range(0, 20, 1, "or_greater") var tier: int = 0
+@export var set_pieces: Array[SetPiece] = []
+
 func reward_grams() -> Dictionary[StringName, int]:
 	var result: Dictionary[StringName, int] = {}
 
@@ -26,13 +30,35 @@ func validate(known_resources: Array[StringName], contract_ids: Array[StringName
 	if objectives.is_empty():
 		problems.append(prefix + "has no objectives; it completes instantly.")
 
+	var set_piece_tags: Array[StringName] = []
+
+	for n: int in set_pieces.size():
+		if set_pieces[n] == null:
+			problems.append(prefix + "set piece %d is empty." % n)
+			continue
+
+		for problem: String in set_pieces[n].validate():
+			problems.append(prefix + "set piece %d: %s" % [n, problem])
+
+		if set_pieces[n].tag != &"":
+			set_piece_tags.append(set_pieces[n].tag)
+
 	for n: int in objectives.size():
-		if objectives[n] == null:
+		var objective: Objective = objectives[n]
+
+		if objective == null:
 			problems.append(prefix + "objective %d is empty." % n)
 			continue
 
-		for problem: String in objectives[n].validate(known_resources):
+		if objective.instruction.strip_edges().is_empty():
+			problems.append(prefix + "objective %d has no instruction text." % n)
+
+		for problem: String in objective.validate(known_resources):
 			problems.append(prefix + "objective %d: %s" % [n, problem])
+
+		for tag: StringName in objective.target_tags():
+			if not set_piece_tags.has(tag):
+				problems.append(prefix + "objective %d targets tag '%s', but no set piece has it." % [n, tag])
 
 	for required: StringName in requires:
 		if required == id:

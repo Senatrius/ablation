@@ -36,6 +36,9 @@ func progress_text() -> String:
 func validate(_known_resources: Array[StringName]) -> PackedStringArray:
 	return PackedStringArray()
 
+func target_tags() -> Array[StringName]:
+	return []
+
 func _begin(_run: ContractRun) -> void:
 	pass
 

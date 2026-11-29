@@ -7,16 +7,18 @@ var definition: ContractDefinition
 var objectives: Array[Objective] = []
 var player: Node2D
 var cargo: Cargo
+var origin: Vector2
 
 var _targets: Dictionary[StringName, Array] = {}
 var _next: int = 0
 var _advancing: bool = false
 var _complete: bool = false
 
-func _init(contract: ContractDefinition, run_player: Node2D, run_cargo: Cargo) -> void:
+func _init(contract: ContractDefinition, run_player: Node2D, run_cargo: Cargo, stage_origin: Vector2) -> void:
 	definition = contract
 	player = run_player
 	cargo = run_cargo
+	origin = stage_origin
 
 	for template: Objective in contract.objectives:
 		var objective: Objective = template.duplicate()

@@ -9,6 +9,7 @@ class_name AsteroidField extends Node2D
 
 @export_group("Difficulty")
 @export var tier_step: float = 2500.0
+@export var start_distance: float = 0.0
 @export var stale_distance: float = 1500.0
 
 @export_group("Spawn Fields")
@@ -31,6 +32,8 @@ const PLACEMENT_ATTEMPTS: int = 20
 
 var _origin: Vector2 = Vector2.ZERO
 var _asteroids: Array[Asteroid] = []
+var _pinned: Dictionary[Asteroid, bool] = {}
+var _started: bool = false
 var _player: RigidBody2D
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _total_weight: float = 0.0
@@ -51,6 +54,11 @@ func _ready() -> void:
 		if child is Asteroid:
 			_track(child)
 
+func start() -> void:
+	if _started:
+		return
+
+	_started = true
 	_prepopulate()
 
 func _new_seed() -> int:
@@ -80,10 +88,12 @@ func _prepopulate() -> void:
 		seeds.append(_new_seed())
 		tiers.append(tier_at(distance))
 
+	var built: int = definitions.size()
 	var results: Array[AsteroidBlueprint] = []
-	results.resize(count)
+	results.resize(built)
+
 	var group: int = WorkerThreadPool.add_group_task(func(n: int) -> void:
-		results[n] = AsteroidBlueprint.generate(definitions[n], seeds[n]), count)
+		results[n] = AsteroidBlueprint.generate(definitions[n], seeds[n]), built)
 	WorkerThreadPool.wait_for_group_task_completion(group)
 
 	var outer: float = view_radius() + spawn_field_start + spawn_field_end
@@ -93,7 +103,7 @@ func _prepopulate() -> void:
 			_spawn(bp, position_found)
 
 func _physics_process(delta: float) -> void:
-	if not is_instance_valid(_player):
+	if not _started or not is_instance_valid(_player):
 		return
 
 	_reap_tasks()
@@ -122,7 +132,7 @@ func _physics_process(delta: float) -> void:
 		_spawn(bp, position_found)
 
 func distance_from_start(point: Vector2) -> float:
-	return point.distance_to(_origin)
+	return start_distance + point.distance_to(_origin)
 
 func _exit_tree() -> void:
 	for task: int in _tasks:
@@ -159,16 +169,41 @@ func _reap_tasks() -> void:
 			_tasks.remove_at(n)
 
 func _spawn(bp: AsteroidBlueprint, world_position: Vector2) -> void:
+	var drift: Vector2 = Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(0.0, drift_speed)
+	var spin: float = _rng.randf_range(-rotation_speed, rotation_speed)
+
+	place(bp, world_position, _rng.randf() * TAU, drift, spin)
+
+func place(bp: AsteroidBlueprint, world_position: Vector2, start_rotation: float, velocity: Vector2, spin: float) -> Asteroid:
 	var asteroid: Asteroid = asteroid_scene.instantiate() as Asteroid
 	asteroid.blueprint = bp
 	asteroid.asteroid_def = bp.asteroid_def
 	asteroid.position = to_local(world_position)
-	asteroid.rotation = _rng.randf() * TAU
-	asteroid.linear_velocity = Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(0.0, drift_speed)
-	asteroid.angular_velocity = _rng.randf_range(-rotation_speed, rotation_speed)
+	asteroid.rotation = start_rotation
+	asteroid.linear_velocity = velocity
+	asteroid.angular_velocity = spin
 	add_child(asteroid)
 
 	_track(asteroid)
+
+	return asteroid
+
+func pin(asteroid: Asteroid) -> void:
+	if _pinned.has(asteroid):
+		return
+
+	_pinned[asteroid] = true
+
+	if not asteroid.fragment_spawned.is_connected(pin):
+		asteroid.fragment_spawned.connect(pin)
+
+	asteroid.tree_exiting.connect(_unpin.bind(asteroid), CONNECT_ONE_SHOT)
+
+func _unpin(asteroid: Asteroid) -> void:
+	_pinned.erase(asteroid)
+
+func _random_count() -> int:
+	return _asteroids.size() - _pinned.size()
 
 func _find_position(size: Vector2i, min_distance: float, max_distance: float) -> Vector2:
 	var radius: float = maxf(size.x, size.y) * 0.5
@@ -208,6 +243,9 @@ func _is_clear(point: Vector2, radius: float) -> bool:
 func _despawn_far() -> void:
 	for n: int in range(_asteroids.size() - 1, -1, -1):
 		var asteroid: Asteroid = _asteroids[n]
+
+		if _pinned.has(asteroid):
+			continue
 
 		if asteroid.global_position.distance_to(_player.global_position) > despawn_field_start:
 			asteroid.queue_free()

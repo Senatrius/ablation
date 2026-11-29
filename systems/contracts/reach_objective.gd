@@ -1,14 +1,36 @@
 class_name ReachObjective extends Objective
 
+const PROGRESS_STEP: int = 1
+
 @export var position: Vector2
 @export var radius: float = 64.0
+
+var _remaining: int = -1
 
 func _update(run: ContractRun, _delta: float) -> void:
 	if not is_instance_valid(run.player):
 		return
 
-	if run.player.global_position.distance_squared_to(position) <= radius * radius:
+	var distance: float = run.player.global_position.distance_to(target_position(run))
+
+	if distance <= radius:
 		_finish()
+		return
+
+	var remaining: int = ceili((distance - radius) / PROGRESS_STEP) * PROGRESS_STEP
+
+	if remaining != _remaining:
+		_remaining = remaining
+		progressed.emit()
+
+func target_position(run: ContractRun) -> Vector2:
+	return run.origin + position
+
+func progress_text() -> String:
+	if _remaining < 0:
+		return ""
+
+	return "%s away" % Format.number(_remaining)
 
 func validate(_known_resources: Array[StringName]) -> PackedStringArray:
 	var problems: PackedStringArray = PackedStringArray()

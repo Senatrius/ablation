@@ -4,28 +4,42 @@
 [ext_resource type="Script" uid="uid://3a1eiyl67r5l" path="res://resources/contract_definition.gd" id="2_72km0"]
 [ext_resource type="Script" uid="uid://bipowqi75c7sw" path="res://systems/contracts/reach_objective.gd" id="2_i45h7"]
 [ext_resource type="Script" uid="uid://e4nvxyqwm5qr" path="res://systems/contracts/collect_objective.gd" id="3_64jw5"]
+[ext_resource type="Script" uid="uid://0jrgsuyvqtvu" path="res://systems/contracts/destroy_objective.gd" id="4_dstry"]
+[ext_resource type="Script" uid="uid://dc3muq77bnhtl" path="res://resources/setpiece.gd" id="5_setpc"]
+[ext_resource type="Resource" uid="uid://d2iaunjbus0ld" path="res://data/asteroids/medium.tres" id="6_medim"]
 
 [sub_resource type="Resource" id="Resource_i45h7"]
 script = ExtResource("2_i45h7")
-position = Vector2(259, 1256)
-instruction = "React coordinates 259, 1256"
-metadata/_custom_type_script = "uid://bipowqi75c7sw"
+position = Vector2(0, -500)
+radius = 96.0
+instruction = "Fly to the marked coordinates"
+
+[sub_resource type="Resource" id="Resource_dstry"]
+script = ExtResource("4_dstry")
+target_tag = &"target"
+instruction = "Break up the marked asteroid"
 
 [sub_resource type="Resource" id="Resource_64jw5"]
 script = ExtResource("3_64jw5")
 resource = &"stone"
 amount_kg = 300.0
-instruction = "Bring back 300 kg of stone"
-metadata/_custom_type_script = "uid://e4nvxyqwm5qr"
+instruction = "Collect 300 kg of stone"
+
+[sub_resource type="Resource" id="Resource_setpc"]
+script = ExtResource("5_setpc")
+tag = &"target"
+asteroid_def = ExtResource("6_medim")
+position = Vector2(0, -700)
 
 [resource]
 script = ExtResource("2_72km0")
 client = "Test"
 sequential = true
-objectives = Array[ExtResource("1_dj3tc")]([SubResource("Resource_i45h7"), SubResource("Resource_64jw5")])
+objectives = Array[ExtResource("1_dj3tc")]([SubResource("Resource_i45h7"), SubResource("Resource_dstry"), SubResource("Resource_64jw5")])
 rewards_kg = Dictionary[StringName, float]({
 &"gold": 250.0
 })
+set_pieces = Array[ExtResource("5_setpc")]([SubResource("Resource_setpc")])
 id = &"first-job"
 display_name = "First Job"
 metadata/_custom_type_script = "uid://3a1eiyl67r5l"

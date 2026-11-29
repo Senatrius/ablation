@@ -35,3 +35,9 @@ offset_left = 395.0
 offset_top = 52.0
 offset_right = 435.0
 offset_bottom = 75.0
+
+[node name="ContractLabel" type="Label" parent="." unique_id=1171160464]
+offset_left = 435.0
+offset_top = 269.0
+offset_right = 555.0
+offset_bottom = 335.0
