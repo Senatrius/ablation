@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="AsteroidDefinition" format=3 uid="uid://cxyqvkmp72snw"]
+
+[ext_resource type="Resource" uid="uid://e5rq1xfeffc2" path="res://data/asteroids/comet_ladder.tres" id="1_k1s37"]
+[ext_resource type="Script" uid="uid://jpym26b3k13k" path="res://resources/material_definition.gd" id="1_lbu88"]
+[ext_resource type="Script" uid="uid://dj00bpyu882fq" path="res://systems/generators/generation_pass.gd" id="2_k1s37"]
+[ext_resource type="Script" uid="uid://cd5dnoko1i4s8" path="res://resources/asteroid_definition.gd" id="3_peh4q"]
+
+[resource]
+script = ExtResource("3_peh4q")
+width = 65
+height = 65
+layer_boundaries = Array[float]([0.68])
+layer_variation = Array[float]([0.34])
+frequency = 0.3
+fractal_type = 1
+gain = 0.1
+octaves = 1
+ladder = ExtResource("1_k1s37")
+layer_steps = PackedInt32Array(1, 2)
+metadata/_custom_type_script = "uid://cd5dnoko1i4s8"

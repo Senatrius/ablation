@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="MaterialDefinition" format=3 uid="uid://c6a6ahw8e4ten"]
+
+[ext_resource type="Script" uid="uid://jpym26b3k13k" path="res://resources/material_definition.gd" id="1_4mflm"]
+
+[resource]
+script = ExtResource("1_4mflm")
+durability = 0.5
+hardness = 1.0
+colours = PackedColorArray(0.37033182, 0.5747689, 0.72173, 1, 0.55380696, 0.61049175, 0.7287145, 1)
+yields = &"ice"
+grain_size = 6.0
+kg_per_cell = 1.0
+id = &"ice"
+display_name = "Ice"
+metadata/_custom_type_script = "uid://jpym26b3k13k"

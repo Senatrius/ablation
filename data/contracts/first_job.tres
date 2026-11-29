@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ContractDefinition" format=3 uid="uid://blnbfcts2k5bk"]
+
+[ext_resource type="Script" uid="uid://b572ehlp0na05" path="res://systems/contracts/objective.gd" id="1_dj3tc"]
+[ext_resource type="Script" uid="uid://3a1eiyl67r5l" path="res://resources/contract_definition.gd" id="2_72km0"]
+[ext_resource type="Script" uid="uid://bipowqi75c7sw" path="res://systems/contracts/reach_objective.gd" id="2_i45h7"]
+[ext_resource type="Script" uid="uid://e4nvxyqwm5qr" path="res://systems/contracts/collect_objective.gd" id="3_64jw5"]
+
+[sub_resource type="Resource" id="Resource_i45h7"]
+script = ExtResource("2_i45h7")
+position = Vector2(259, 1256)
+metadata/_custom_type_script = "uid://bipowqi75c7sw"
+
+[sub_resource type="Resource" id="Resource_64jw5"]
+script = ExtResource("3_64jw5")
+resource = &"stone"
+amount_kg = 300.0
+metadata/_custom_type_script = "uid://e4nvxyqwm5qr"
+
+[resource]
+script = ExtResource("2_72km0")
+client = "Test"
+sequential = true
+objectives = Array[ExtResource("1_dj3tc")]([SubResource("Resource_i45h7"), SubResource("Resource_64jw5")])
+rewards_kg = Dictionary[StringName, float]({
+&"gold": 250.0
+})
+id = &"first-job"
+display_name = "First Job"
+metadata/_custom_type_script = "uid://3a1eiyl67r5l"

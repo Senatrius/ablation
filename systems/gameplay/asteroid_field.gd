@@ -86,7 +86,7 @@ func _prepopulate() -> void:
 		results[n] = AsteroidBlueprint.generate(definitions[n], seeds[n]), count)
 	WorkerThreadPool.wait_for_group_task_completion(group)
 
-	var outer: float = _view_radius() + spawn_field_start + spawn_field_end
+	var outer: float = view_radius() + spawn_field_start + spawn_field_end
 	for bp: AsteroidBlueprint in results:
 		var position_found: Vector2 = _find_position(bp.size, safe_radius, outer)
 		if position_found.is_finite():
@@ -114,7 +114,7 @@ func _physics_process(delta: float) -> void:
 	_spawn_timer = spawn_interval
 
 	var bp: AsteroidBlueprint = _ready_blueprints[0]
-	var inner: float = _view_radius() + spawn_field_start
+	var inner: float = view_radius() + spawn_field_start
 	var position_found: Vector2 = _find_position(bp.size, inner, inner + spawn_field_end)
 
 	if position_found.is_finite():
@@ -237,7 +237,7 @@ func _pick_definition(distance: float) -> AsteroidDefinition:
 
 	return last
 
-func _view_radius() -> float:
+func view_radius() -> float:
 	var view: Vector2 = get_viewport_rect().size
 	var camera: Camera2D = get_viewport().get_camera_2d()
 

@@ -8,10 +8,14 @@
 [ext_resource type="Resource" uid="uid://dflvt2tvvnwcf" path="res://data/asteroids/spawn/small.tres" id="6_lm8ym"]
 [ext_resource type="Resource" uid="uid://ld0g4n0q28gj" path="res://data/asteroids/spawn/medium.tres" id="7_c48gv"]
 [ext_resource type="PackedScene" uid="uid://dlix0ngaj4lt4" path="res://systems/player/player.tscn" id="8_rbjob"]
+[ext_resource type="Script" uid="uid://bvy1gqegt3kh5" path="res://systems/comet/comet_spawner.gd" id="8_tmmwb"]
+[ext_resource type="Resource" uid="uid://cxyqvkmp72snw" path="res://data/asteroids/comet.tres" id="9_8q2b7"]
 [ext_resource type="PackedScene" uid="uid://c1aauxvedko4w" path="res://systems/hud/hud.tscn" id="9_c3qml"]
 
 [node name="RunGame" type="Node2D" unique_id=1066872153]
 script = ExtResource("1_1bbt8")
+return_hold_time = null
+death_delay = null
 
 [node name="Parallax2D" type="Parallax2D" parent="." unique_id=341620252]
 show_behind_parent = true
@@ -30,6 +34,14 @@ script = ExtResource("3_8q2b7")
 asteroid_scene = ExtResource("4_bji65")
 spawn_entries = Array[ExtResource("5_xiu72")]([ExtResource("6_lm8ym"), ExtResource("7_c48gv")])
 print_timings = true
+
+[node name="CometSpawner" type="Node2D" parent="." unique_id=1404346394 node_paths=PackedStringArray("field")]
+script = ExtResource("8_tmmwb")
+asteroid_scene = ExtResource("4_bji65")
+comet_def = ExtResource("9_8q2b7")
+field = NodePath("../AsteroidField")
+comets_per_minute = 10.0
+min_distance = 0.0
 
 [node name="Player" parent="." unique_id=877456594 instance=ExtResource("8_rbjob")]
 position = Vector2(126, 90)

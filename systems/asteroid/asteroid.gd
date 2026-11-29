@@ -217,6 +217,9 @@ func _find_solid_cell(world_point: Vector2, world_direction: Vector2) -> int:
 		travelled += HIT_SEARCH_STEP
 	return -1
 
+func solid_cell_count() -> int:
+	return _mass.solid_cells if _mass != null else 0
+
 func _break_chunk(chunk: int, world_direction: Vector2, speed_scale: float = 1.0) -> void:
 	var indices: PackedInt32Array = chunks.members[chunk]
 	if indices.is_empty():

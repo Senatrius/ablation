@@ -2,9 +2,11 @@ extends Node
 
 signal storage_changed
 signal upgrades_changed
+signal contracts_changed
 
 const SAVE_PATH: String = "user://save_files/save.json"
-const SAVE_VERSION: int = 2
+const SAVE_VERSION: int = 3
+const CONTRACT_PATH: String = "res://data/contracts"
 const HUB_SCENE: String = "uid://d1w5n631p8hf2"
 const GAME_SCENE: String = "uid://dkw67lh51fmdc"
 const SALVAGE_ON_DEATH: float = 0.1
@@ -16,6 +18,9 @@ var run_active: bool = false
 var upgrade_levels: Dictionary[StringName, int] = {}
 var discovered: Dictionary[StringName, bool] = {}
 var known_resources: Array[StringName] = []
+var contracts: Array[ContractDefinition] = []
+var completed_contracts: Dictionary[StringName, int] = {}
+var current_contract: ContractDefinition = null
 
 func _ready() -> void:
 	cargo.changed.connect(_note_discoveries)
@@ -30,6 +35,10 @@ func _ready() -> void:
 			for trace: StringName in resource.trace_resources:
 				if not known_resources.has(trace):
 					known_resources.append(trace)
+
+	for resource: Resource in ContentLibrary.load_all(CONTRACT_PATH):
+		if resource is ContractDefinition:
+			contracts.append(resource)
 
 	if OS.is_debug_build():
 		_validate_content()
@@ -92,16 +101,50 @@ func _note_discoveries() -> void:
 	for id: StringName in cargo.contents():
 		discovered[id] = true
 
+func find_contract(id: StringName) -> ContractDefinition:
+	for contract: ContractDefinition in contracts:
+		if contract.id == id:
+			return contract
+
+	return null
+
+func times_completed(contract: ContractDefinition) -> int:
+	return completed_contracts.get(contract.id, 0)
+
+func is_contract_available(contract: ContractDefinition) -> bool:
+	if not contract.repeatable and times_completed(contract) > 0:
+		return false
+
+	for required: StringName in contract.requires:
+		if completed_contracts.get(required, 0) <= 0:
+			return false
+
+	return true
+
 func start_run() -> void:
+	_launch(null)
+
+func start_contract(contract: ContractDefinition) -> void:
+	if not is_contract_available(contract):
+		push_warning("Contract '%s' isn't available." % contract.id)
+		return
+
+	_launch(contract)
+
+func _launch(contract: ContractDefinition) -> void:
+	current_contract = contract
 	cargo.take_all()
 	run_active = true
 	get_tree().change_scene_to_file(GAME_SCENE)
 
-func end_run(returned: bool) -> void:
+func end_run(returned: bool, contract_done: bool = false) -> void:
 	if not run_active:
 		return
 
 	run_active = false
+	var contract: ContractDefinition = current_contract
+	current_contract = null
+
 	var hold: Dictionary[StringName, int] = cargo.take_all()
 	var share: float = 1.0 if returned else SALVAGE_ON_DEATH
 
@@ -111,9 +154,23 @@ func end_run(returned: bool) -> void:
 		if kept > 0:
 			storage[id] = storage.get(id, 0) + kept
 
+	if returned and contract_done and contract != null:
+		_complete_contract(contract)
+
 	save_game()
 
 	get_tree().change_scene_to_file(HUB_SCENE)
+
+func _complete_contract(contract: ContractDefinition) -> void:
+	completed_contracts[contract.id] = times_completed(contract) + 1
+
+	var rewards: Dictionary[StringName, int] = contract.reward_grams()
+
+	for id: StringName in rewards:
+		storage[id] = storage.get(id, 0) + rewards[id]
+		discovered[id] = true
+
+	contracts_changed.emit()
 
 func storage_total() -> int:
 	var total: int = 0
@@ -132,6 +189,19 @@ func _validate_content() -> void:
 
 	for problem: String in UPGRADE_LIST.validate(known_resources, targets):
 		push_error(problem)
+
+
+	var contract_ids: Array[StringName] = []
+
+	for contract: ContractDefinition in contracts:
+		if contract_ids.has(contract.id):
+			push_error("Two contracts share the id '%s'." % contract.id)
+
+		contract_ids.append(contract.id)
+
+	for contract: ContractDefinition in contracts:
+		for problem: String in contract.validate(known_resources, contract_ids):
+			push_error(problem)
 
 func refund_upgrades() -> void:
 	for upgrade: UpgradeDefinition in UPGRADE_LIST.upgrades:
@@ -164,6 +234,7 @@ func save_game() -> void:
 		"storage": _string_keys(storage),
 		"upgrades": _string_keys(upgrade_levels),
 		"discovered": discovered.keys().map(func(id: StringName) -> String: return String(id)),
+		"contracts": _string_keys(completed_contracts)
 	}
 
 	var version: int = int(data.get("version", 0))
@@ -198,11 +269,12 @@ func wipe_save() -> void:
 	storage.clear()
 	upgrade_levels.clear()
 	discovered.clear()
+	completed_contracts.clear()
 	DirAccess.remove_absolute(SAVE_PATH)
 
 	storage_changed.emit()
 	upgrades_changed.emit()
-
+	contracts_changed.emit()
 
 func _load_game() -> void:
 	if not FileAccess.file_exists(SAVE_PATH):
@@ -245,6 +317,16 @@ func _load_game() -> void:
 
 	for key: Variant in data.get("discovered", []):
 		discovered[StringName(str(key))] = true
+
+	var saved_contracts: Dictionary = data.get("contracts", {})
+	for key: String in saved_contracts:
+		var contract: ContractDefinition = find_contract(StringName(key))
+
+		if contract == null:
+			push_warning("Save has unknown contract '%s'; dropped." % key)
+			continue
+
+		completed_contracts[contract.id] = maxi(int(saved_contracts[key]), 0)
 
 static func _string_keys(source: Dictionary) -> Dictionary:
 	var result: Dictionary = {}

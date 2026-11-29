@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="MaterialDefinition" format=3 uid="uid://bcekys1dypcay"]
+
+[ext_resource type="Script" uid="uid://jpym26b3k13k" path="res://resources/material_definition.gd" id="1_7f4xf"]
+
+[resource]
+script = ExtResource("1_7f4xf")
+durability = 5.0
+hardness = 3.0
+colours = PackedColorArray(0.38478032, 0.68451726, 0.69181997, 1, 0.6195499, 0.77496797, 0.79614925, 1)
+yields = &"cryolite"
+kg_per_cell = 0.2
+id = &"cryolite"
+display_name = "cryolite"
+metadata/_custom_type_script = "uid://jpym26b3k13k"

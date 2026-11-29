@@ -29,3 +29,9 @@ offset_right = 20.0
 offset_bottom = 27.0
 grow_horizontal = 2
 horizontal_alignment = 1
+
+[node name="AlertLabel" type="Label" parent="." unique_id=93986795]
+offset_left = 395.0
+offset_top = 52.0
+offset_right = 435.0
+offset_bottom = 75.0

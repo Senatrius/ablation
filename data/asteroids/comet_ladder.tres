@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="MaterialLadder" format=3 uid="uid://e5rq1xfeffc2"]
+
+[ext_resource type="Script" uid="uid://2l6vp1aj0ao4" path="res://resources/material_ladder.gd" id="1_nngdm"]
+[ext_resource type="Script" uid="uid://jpym26b3k13k" path="res://resources/material_definition.gd" id="2_ua1bg"]
+[ext_resource type="Resource" uid="uid://c6a6ahw8e4ten" path="res://data/materials/ice.tres" id="3_q8d5y"]
+[ext_resource type="Resource" uid="uid://bcekys1dypcay" path="res://data/materials/cryolite.tres" id="4_rwvdi"]
+
+[resource]
+script = ExtResource("1_nngdm")
+steps = Array[ExtResource("2_ua1bg")]([ExtResource("3_q8d5y"), ExtResource("4_rwvdi")])
+metadata/_custom_type_script = "uid://2l6vp1aj0ao4"
