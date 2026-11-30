@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://dkw67lh51fmdc"]
 
 [ext_resource type="Script" uid="uid://bql3nlpso2ti4" path="res://systems/game/run_game.gd" id="1_1bbt8"]
+[ext_resource type="Script" uid="uid://bu4ysrmwmj24b" path="res://systems/hud/marker_style.gd" id="2_bji65"]
 [ext_resource type="Texture2D" uid="uid://cbj0hplcgcfv6" path="res://assets/bg.jpeg" id="2_tmmwb"]
 [ext_resource type="Script" uid="uid://bn0gtgjbsh0rp" path="res://systems/gameplay/asteroid_field.gd" id="3_8q2b7"]
 [ext_resource type="PackedScene" uid="uid://c56w6p0iuiq1l" path="res://systems/asteroid/asteroid.tscn" id="4_bji65"]
@@ -12,8 +13,19 @@
 [ext_resource type="Resource" uid="uid://cxyqvkmp72snw" path="res://data/asteroids/comet.tres" id="9_8q2b7"]
 [ext_resource type="PackedScene" uid="uid://c1aauxvedko4w" path="res://systems/hud/hud.tscn" id="9_c3qml"]
 
+[sub_resource type="Resource" id="Resource_82dl7"]
+script = ExtResource("2_bji65")
+metadata/_custom_type_script = "uid://bu4ysrmwmj24b"
+
+[sub_resource type="Resource" id="Resource_7j48c"]
+script = ExtResource("2_bji65")
+color = Color(0, 0.98054117, 0.9989924, 1)
+metadata/_custom_type_script = "uid://bu4ysrmwmj24b"
+
 [node name="RunGame" type="Node2D" unique_id=1066872153]
 script = ExtResource("1_1bbt8")
+objective_marker = SubResource("Resource_82dl7")
+comet_marker = SubResource("Resource_7j48c")
 
 [node name="Parallax2D" type="Parallax2D" parent="." unique_id=341620252]
 show_behind_parent = true

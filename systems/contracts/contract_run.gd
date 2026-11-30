@@ -57,6 +57,14 @@ func active_objectives() -> Array[Objective]:
 
 	return result
 
+func marker_positions() -> Array[Vector2]:
+	var result: Array[Vector2] = []
+
+	for objective: Objective in active_objectives():
+		result.append_array(objective.marker_positions(self))
+
+	return result
+
 func register_target(tag: StringName, target: Node2D) -> void:
 	if not _targets.has(tag):
 		_targets[tag] = []

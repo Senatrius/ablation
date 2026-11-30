@@ -4,6 +4,10 @@ extends Node2D
 @export var death_delay: float = 1.5
 @export var contract_done_alert_time: float = 4.0
 
+@export_group("Markers")
+@export var objective_marker: MarkerStyle
+@export var comet_marker: MarkerStyle
+
 @onready var _player: Player = $Player
 @onready var _hud: HUD = $HUD
 @onready var _field: AsteroidField = $AsteroidField
@@ -17,16 +21,14 @@ func _ready() -> void:
 	_player.destroyed.connect(_on_player_destroyed)
 
 	comet_spawner.comet_incoming.connect(func(from_direction: Vector2, seconds: float) -> void: _hud.show_alert("Comet incoming from the %s" % HUD.compass(from_direction), seconds))
+	_hud.markers.add_source(comet_spawner.marker_positions, comet_marker)
 
 	if Session.current_contract == null:
 		_field.start()
 		return
 
 	var origin: Vector2 = _player.global_position
-
-	if Session.current_contract != null:
-		_current_contract = ContractRun.new(Session.current_contract, _player, Session.cargo, origin)
-		_current_contract.changed.connect(_on_contract_changed)
+	_current_contract = ContractRun.new(Session.current_contract, _player, Session.cargo, origin)
 
 	_field.start_distance = Session.current_contract.tier * _field.tier_step
 	_spawn_set_pieces(Session.current_contract, origin)
@@ -34,6 +36,7 @@ func _ready() -> void:
 
 	_current_contract.all_completed.connect(_on_contract_completed)
 	_hud.show_contract(_current_contract)
+	_hud.markers.add_source(_current_contract.marker_positions, objective_marker)
 
 	_current_contract.start()
 
@@ -55,11 +58,11 @@ func _process(delta: float) -> void:
 		_return_progress = 0.0
 
 	_hud.show_return_progress(_return_progress)
-	_hud.show_distance($AsteroidField.distance_from_start(_player.global_position))
+	_hud.show_distance(_field.distance_from_start(_player.global_position))
 
 	if _return_progress >= 1.0:
 		_ending = true
-		Session.end_run(true, _current_contract != null and _current_contract.is_complete())
+		Session.end_run(true, _contract_done())
 
 func _spawn_set_pieces(contract: ContractDefinition, origin: Vector2) -> void:
 	var pieces: Array[SetPiece] = contract.set_pieces
@@ -101,14 +104,6 @@ func _on_player_destroyed() -> void:
 	_hud.show_return_progress(0.0)
 	await get_tree().create_timer(death_delay).timeout
 	Session.end_run(false, _contract_done())
-
-func _on_contract_changed() -> void:
-	if _current_contract.is_complete():
-		print("Contract complete. Return to base.")
-		return
-
-	for objective: Objective in _current_contract.active_objectives():
-		print(objective.instruction, "  ", objective.progress_text())
 
 func _on_contract_completed() -> void:
 	_hud.show_alert("Contract complete. Hold [R] to return to base.", contract_done_alert_time)

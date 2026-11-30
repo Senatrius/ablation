@@ -69,7 +69,7 @@ func _prepopulate() -> void:
 	if not is_instance_valid(_player) or spawn_entries.is_empty():
 		return
 
-	var count: int = live_count - _asteroids.size()
+	var count: int = live_count - _random_count()
 	if count <= 0:
 		return
 
@@ -93,7 +93,7 @@ func _prepopulate() -> void:
 	results.resize(built)
 
 	var group: int = WorkerThreadPool.add_group_task(func(n: int) -> void:
-		results[n] = AsteroidBlueprint.generate(definitions[n], seeds[n]), built)
+		results[n] = AsteroidBlueprint.generate(definitions[n], seeds[n], false, tiers[n]), built)
 	WorkerThreadPool.wait_for_group_task_completion(group)
 
 	var outer: float = view_radius() + spawn_field_start + spawn_field_end
@@ -118,7 +118,7 @@ func _physics_process(delta: float) -> void:
 		_ready_blueprints.pop_front()
 
 	_spawn_timer -= delta
-	if _spawn_timer > 0.0 or _asteroids.size() >= live_count or _ready_blueprints.is_empty():
+	if _spawn_timer > 0.0 or _random_count() >= live_count or _ready_blueprints.is_empty():
 		return
 
 	_spawn_timer = spawn_interval

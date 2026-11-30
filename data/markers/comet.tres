@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="MarkerStyle" format=3]
+
+[ext_resource type="Script" path="res://systems/hud/marker_style.gd" id="1_style"]
+
+[resource]
+script = ExtResource("1_style")
+color = Color(1, 0.35, 0.25, 1)
+arrow_size = 7.0
+show_distance = false
+show_on_screen = false

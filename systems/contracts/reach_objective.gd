@@ -26,6 +26,9 @@ func _update(run: ContractRun, _delta: float) -> void:
 func target_position(run: ContractRun) -> Vector2:
 	return run.origin + position
 
+func marker_positions(run: ContractRun) -> Array[Vector2]:
+	return [target_position(run)]
+
 func progress_text() -> String:
 	if _remaining < 0:
 		return ""

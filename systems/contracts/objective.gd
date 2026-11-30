@@ -39,6 +39,10 @@ func validate(_known_resources: Array[StringName]) -> PackedStringArray:
 func target_tags() -> Array[StringName]:
 	return []
 
+## World positions the HUD should point at while this objective is active.
+func marker_positions(_run: ContractRun) -> Array[Vector2]:
+	return []
+
 func _begin(_run: ContractRun) -> void:
 	pass
 

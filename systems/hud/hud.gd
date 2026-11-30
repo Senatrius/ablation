@@ -5,6 +5,7 @@ class_name HUD extends CanvasLayer
 @onready var distance_label: Label = $DistanceLabel
 @onready var alert_label: Label = $AlertLabel
 @onready var contract_label: Label = $ContractLabel
+@onready var markers: MarkerLayer = $MarkerLayer
 
 var _contract: ContractRun = null
 var _contract_refresh_queued: bool = false
