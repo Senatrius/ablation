@@ -88,9 +88,9 @@ func buy(upgrade: UpgradeDefinition) -> bool:
 	for id: StringName in next.cost_grams():
 		storage[id] -= next.cost_grams()[id]
 
+	upgrade_levels[upgrade.id] = level_of(upgrade) + 1
 	_check_unlocks()
 
-	upgrade_levels[upgrade.id] = level_of(upgrade) + 1
 	storage_changed.emit()
 	upgrades_changed.emit()
 
