@@ -11,6 +11,7 @@ class_name ContractDefinition extends ContentDefinition
 @export_group("Stage")
 @export_range(0, 20, 1, "or_greater") var tier: int = 0
 @export var set_pieces: Array[SetPiece] = []
+@export var sector_contents: Array[SectorContent] = []
 
 func reward_grams() -> Dictionary[StringName, int]:
 	var result: Dictionary[StringName, int] = {}
@@ -42,6 +43,14 @@ func validate(known_resources: Array[StringName], contract_ids: Array[StringName
 
 		if set_pieces[n].tag != &"":
 			set_piece_tags.append(set_pieces[n].tag)
+
+	for n: int in sector_contents.size():
+		if sector_contents[n] == null:
+			problems.append(prefix + "sector content %d is empty." % n)
+			continue
+
+		for problem: String in sector_contents[n].validate():
+			problems.append(prefix + "sector content %d: %s" % [n, problem])
 
 	for n: int in objectives.size():
 		var objective: Objective = objectives[n]

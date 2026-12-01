@@ -2,33 +2,30 @@ class_name AsteroidField extends Node2D
 
 @export var asteroid_scene: PackedScene
 @export var spawn_entries: Array[AsteroidSpawn] = []
+@export var contents: Array[SectorContent] = []
 
-@export_group("Density")
-@export var live_count: int = 30
-@export var spawn_interval: float = 0.25
+@export_group("Sectors")
+@export var sector_size: float = 1000.0
+@export var activate_margin: float = 500.0
+@export var forget_distance: float = 2000.0
+@export var safe_radius: float = 200.0
+@export var spawns_per_frame: int = 2
 
 @export_group("Difficulty")
 @export var tier_step: float = 2500.0
 @export var start_distance: float = 0.0
-@export var stale_distance: float = 1500.0
 
-@export_group("Spawn Fields")
-@export var spawn_field_start: int = 100
-@export var spawn_field_end: int = 250
-@export var despawn_field_start: int = 1500
-@export var safe_radius: int = 200
-@export var gap: int = 30
-@export var ahead_bias: float = 0.6
-
-@export_group("Motion")
-@export var drift_speed: float = 10.0
-@export var rotation_speed: float = 0.3
-
-@export_group("Background generation")
-@export var prefetch_count: int = 6
+@export_group("Debug")
 @export var print_timings: bool = false
 
-const PLACEMENT_ATTEMPTS: int = 20
+class Batch:
+	var sector: Vector2i
+	var group: int
+	var placements: Array[SectorPlan.Placement] = []
+
+class Reservation:
+	var centre: Vector2
+	var radius: float
 
 var _origin: Vector2 = Vector2.ZERO
 var _asteroids: Array[Asteroid] = []
@@ -36,19 +33,25 @@ var _pinned: Dictionary[Asteroid, bool] = {}
 var _started: bool = false
 var _player: RigidBody2D
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
-var _total_weight: float = 0.0
-var _spawn_timer: float = 0.0
-var _ready_blueprints: Array[AsteroidBlueprint] = []
-var _tasks: Array[int] = []
+var _world_seed: int = 0
+var _largest_radius: float = 0.0
+var _reservations: Array[Reservation] = []
+var _active: Dictionary[Vector2i, bool] = {}
+var _batches: Array[Batch] = []
+var _ready_placements: Array[SectorPlan.Placement] = []
 
 func _ready() -> void:
 	_rng.randomize()
+	_world_seed = _rng.randi()
+
 	for entry: AsteroidSpawn in spawn_entries:
-		_total_weight += entry.spawn_weight
+		_largest_radius = maxf(_largest_radius, entry.asteroid_def.bounding_radius())
 
 	_player = get_tree().get_first_node_in_group("player") as RigidBody2D
+
 	if is_instance_valid(_player):
 		_origin = _player.global_position
+		reserve(_origin, safe_radius)
 
 	for child: Node in get_children():
 		if child is Asteroid:
@@ -59,120 +62,69 @@ func start() -> void:
 		return
 
 	_started = true
+
+	if OS.is_debug_build():
+		_validate_contents()
+
 	_prepopulate()
 
-func _new_seed() -> int:
-	var s: int = _rng.randi()
-	return s if s != 0 else 1
+func _exit_tree() -> void:
+	for batch: Batch in _batches:
+		WorkerThreadPool.wait_for_group_task_completion(batch.group)
 
-func _prepopulate() -> void:
-	if not is_instance_valid(_player) or spawn_entries.is_empty():
-		return
+	_batches.clear()
 
-	var count: int = live_count - _random_count()
-	if count <= 0:
-		return
-
-	var distance: float = distance_from_start(_player.global_position)
-	var definitions: Array[AsteroidDefinition] = []
-	var seeds: Array[int] = []
-	var tiers: Array[int] = []
-
-	for n: int in count:
-		var definition: AsteroidDefinition = _pick_definition(distance_from_start(_player.global_position))
-
-		if definition == null:
-			continue
-
-		definitions.append(definition)
-		seeds.append(_new_seed())
-		tiers.append(tier_at(distance))
-
-	var built: int = definitions.size()
-	var results: Array[AsteroidBlueprint] = []
-	results.resize(built)
-
-	var group: int = WorkerThreadPool.add_group_task(func(n: int) -> void:
-		results[n] = AsteroidBlueprint.generate(definitions[n], seeds[n], false, tiers[n]), built)
-	WorkerThreadPool.wait_for_group_task_completion(group)
-
-	var outer: float = view_radius() + spawn_field_start + spawn_field_end
-	for bp: AsteroidBlueprint in results:
-		var position_found: Vector2 = _find_position(bp.size, safe_radius, outer)
-		if position_found.is_finite():
-			_spawn(bp, position_found)
-
-func _physics_process(delta: float) -> void:
+func _physics_process(_delta: float) -> void:
 	if not _started or not is_instance_valid(_player):
 		return
 
-	_reap_tasks()
-	_despawn_far()
-
-	while _ready_blueprints.size() + _tasks.size() < prefetch_count:
-		if not _request_blueprint():
-			break
-
-	var current: float = distance_from_start(_player.global_position)
-	while not _ready_blueprints.is_empty() and absf(_ready_blueprints[0].spawn_distance - current) > stale_distance:
-		_ready_blueprints.pop_front()
-
-	_spawn_timer -= delta
-	if _spawn_timer > 0.0 or _random_count() >= live_count or _ready_blueprints.is_empty():
-		return
-
-	_spawn_timer = spawn_interval
-
-	var bp: AsteroidBlueprint = _ready_blueprints[0]
-	var inner: float = view_radius() + spawn_field_start
-	var position_found: Vector2 = _find_position(bp.size, inner, inner + spawn_field_end)
-
-	if position_found.is_finite():
-		_ready_blueprints.pop_front()
-		_spawn(bp, position_found)
+	_update_sectors()
+	_despawn_orphans()
+	_collect_batches()
+	_place_ready()
 
 func distance_from_start(point: Vector2) -> float:
 	return start_distance + point.distance_to(_origin)
 
-func _exit_tree() -> void:
-	for task: int in _tasks:
-		WorkerThreadPool.wait_for_task_completion(task)
-	_tasks.clear()
+func tier_at(distance: float, rng: RandomNumberGenerator = null) -> int:
+	var roller: RandomNumberGenerator = rng if rng != null else _rng
+	var exact: float = distance / tier_step
+	var tier: int = floori(exact)
 
-func _request_blueprint() -> bool:
-	var distance: float = distance_from_start(_player.global_position)
-	var definition: AsteroidDefinition = _pick_definition(distance)
+	if roller.randf() < exact - tier:
+		tier += 1
 
-	if definition == null:
-		return false
+	return tier
 
-	var tier: int = tier_at(distance)
-	_tasks.append(WorkerThreadPool.add_task(
-		_build_in_background.bind(definition, _new_seed(), distance, tier)))
+func view_radius() -> float:
+	var view: Vector2 = get_viewport_rect().size
+	var camera: Camera2D = get_viewport().get_camera_2d()
 
-	return true
+	if camera != null:
+		view /= camera.zoom
 
-func _build_in_background(definition: AsteroidDefinition, gen_seed: int, distance: float, tier: int) -> void:
-	var bp: AsteroidBlueprint = AsteroidBlueprint.generate(definition, gen_seed, false, tier)
-	bp.spawn_distance = distance
-	_receive_blueprint.call_deferred(bp)
+	return view.length() * 0.5
 
-func _receive_blueprint(bp: AsteroidBlueprint) -> void:
-	_ready_blueprints.append(bp)
-	if print_timings:
-		print("%s: %.1f ms %s" % [bp.asteroid_def.id, bp.total_ms(), bp.timings])
+func pick_definition(distance: float, rng: RandomNumberGenerator) -> AsteroidDefinition:
+	var entry: AsteroidSpawn = DistanceWeighted.pick(spawn_entries, distance, rng) as AsteroidSpawn
 
-func _reap_tasks() -> void:
-	for n: int in range(_tasks.size() - 1, -1, -1):
-		if WorkerThreadPool.is_task_completed(_tasks[n]):
-			WorkerThreadPool.wait_for_task_completion(_tasks[n])
-			_tasks.remove_at(n)
+	return entry.asteroid_def if entry != null else null
 
-func _spawn(bp: AsteroidBlueprint, world_position: Vector2) -> void:
-	var drift: Vector2 = Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(0.0, drift_speed)
-	var spin: float = _rng.randf_range(-rotation_speed, rotation_speed)
+func largest_radius() -> float:
+	return _largest_radius
 
-	place(bp, world_position, _rng.randf() * TAU, drift, spin)
+func reserve(centre: Vector2, radius: float) -> void:
+	var reservation: Reservation = Reservation.new()
+	reservation.centre = centre
+	reservation.radius = radius
+	_reservations.append(reservation)
+
+func is_reserved(point: Vector2, radius: float) -> bool:
+	for reservation: Reservation in _reservations:
+		if reservation.centre.distance_to(point) < reservation.radius + radius:
+			return true
+
+	return false
 
 func place(bp: AsteroidBlueprint, world_position: Vector2, start_rotation: float, velocity: Vector2, spin: float) -> Asteroid:
 	var asteroid: Asteroid = asteroid_scene.instantiate() as Asteroid
@@ -202,87 +154,159 @@ func pin(asteroid: Asteroid) -> void:
 func _unpin(asteroid: Asteroid) -> void:
 	_pinned.erase(asteroid)
 
-func _random_count() -> int:
-	return _asteroids.size() - _pinned.size()
+func _prepopulate() -> void:
+	if not is_instance_valid(_player):
+		return
 
-func _find_position(size: Vector2i, min_distance: float, max_distance: float) -> Vector2:
-	var radius: float = maxf(size.x, size.y) * 0.5
-	var velocity: Vector2 = _player.linear_velocity
+	var placements: Array[SectorPlan.Placement] = []
 
-	for attempt: int in PLACEMENT_ATTEMPTS:
-		var angle: float = _rng.randf() * TAU
+	for sector: Vector2i in _sectors_near(_player.global_position, _activate_radius()):
+		_active[sector] = true
+		placements.append_array(_plan_sector(sector))
 
-		if velocity.length() > 20.0 and _rng.randf() < ahead_bias:
-			angle = velocity.angle() + _rng.randf_range(-PI / 3.0, PI / 3.0)
+	if placements.is_empty():
+		return
 
-		var distance: float = _rng.randf_range(min_distance, max_distance) + radius
-		var candidate: Vector2 = _player.global_position + Vector2.from_angle(angle) * distance
+	var group: int = WorkerThreadPool.add_group_task(_build_placement.bind(placements), placements.size())
+	WorkerThreadPool.wait_for_group_task_completion(group)
 
-		if _is_clear(candidate, radius):
-			return candidate
+	for placement: SectorPlan.Placement in placements:
+		_place_planned(placement)
 
-	return Vector2.INF
+func _plan_sector(sector: Vector2i) -> Array[SectorPlan.Placement]:
+	var plan: SectorPlan = SectorPlan.new(self, sector, _sector_rect(sector), hash([_world_seed, sector.x, sector.y]))
+	var content: SectorContent = DistanceWeighted.pick(contents, distance_from_start(plan.bounds.get_center()), plan.rng) as SectorContent
 
-func tier_at(distance: float) -> int:
-	var exact: float = distance / tier_step
-	var tier: int = floori(exact)
+	if content != null:
+		content.plan(plan)
 
-	if _rng.randf() < exact - tier:
-		tier += 1
+	return plan.placements
 
-	return tier
+func _update_sectors() -> void:
+	var here: Vector2 = _player.global_position
 
-func _is_clear(point: Vector2, radius: float) -> bool:
-	for asteroid: Asteroid in _asteroids:
-		var other_radius: float = maxf(asteroid.size.x, asteroid.size.y) * 0.5
+	for sector: Vector2i in _sectors_near(here, _activate_radius()):
+		if not _active.has(sector):
+			_activate(sector)
 
-		if asteroid.global_position.distance_to(point) < radius + other_radius + gap:
-			return false
+	var forget_at: float = maxf(forget_distance, _activate_radius() + sector_size * 0.5)
+
+	for sector: Vector2i in _active.keys():
+		if _distance_to_sector(here, sector) > forget_at:
+			_active.erase(sector)
+
+func _activate(sector: Vector2i) -> void:
+	_active[sector] = true
+
+	var placements: Array[SectorPlan.Placement] = _plan_sector(sector)
+
+	if placements.is_empty():
+		return
+
+	var batch: Batch = Batch.new()
+	batch.sector = sector
+	batch.placements = placements
+	batch.group = WorkerThreadPool.add_group_task(_build_placement.bind(placements), placements.size())
+	_batches.append(batch)
+
+func _build_placement(index: int, placements: Array[SectorPlan.Placement]) -> void:
+	var placement: SectorPlan.Placement = placements[index]
+	placement.blueprint = AsteroidBlueprint.generate(placement.definition, placement.gen_seed, false, placement.tier)
+
+func _collect_batches() -> void:
+	for n: int in range(_batches.size() - 1, -1, -1):
+		var batch: Batch = _batches[n]
+
+		if not WorkerThreadPool.is_group_task_completed(batch.group):
+			continue
+
+		WorkerThreadPool.wait_for_group_task_completion(batch.group)
+		_batches.remove_at(n)
+
+		if not _active.has(batch.sector):
+			continue
+
+		if print_timings:
+			for placement: SectorPlan.Placement in batch.placements:
+				print("%s: %.1f ms %s" % [placement.definition.id, placement.blueprint.total_ms(), placement.blueprint.timings])
+
+		_ready_placements.append_array(batch.placements)
+
+func _place_ready() -> void:
+	var placed: int = 0
+
+	while placed < spawns_per_frame and not _ready_placements.is_empty():
+		var placement: SectorPlan.Placement = _ready_placements.pop_front()
+
+		if _active.has(placement.sector) and _place_planned(placement):
+			placed += 1
+
+func _place_planned(placement: SectorPlan.Placement) -> bool:
+	if not _is_clear(placement.position, placement.radius):
+		return false
+
+	place(placement.blueprint, placement.position, placement.rotation, placement.velocity, placement.spin)
+
 	return true
 
-func _despawn_far() -> void:
+func _despawn_orphans() -> void:
 	for n: int in range(_asteroids.size() - 1, -1, -1):
 		var asteroid: Asteroid = _asteroids[n]
 
 		if _pinned.has(asteroid):
 			continue
 
-		if asteroid.global_position.distance_to(_player.global_position) > despawn_field_start:
+		if not _active.has(_sector_of(asteroid.global_position)):
 			asteroid.queue_free()
 
-func _pick_definition(distance: float) -> AsteroidDefinition:
-	var total: float = 0.0
-	for entry: AsteroidSpawn in spawn_entries:
-		total += entry.weight_at(distance)
+func _is_clear(point: Vector2, radius: float) -> bool:
+	for asteroid: Asteroid in _asteroids:
+		var other_radius: float = maxf(asteroid.size.x, asteroid.size.y) * 0.5
 
-	if total <= 0.0:
-		return null
+		if asteroid.global_position.distance_to(point) < radius + other_radius:
+			return false
 
-	var roll: float = _rng.randf() * total
-	var last: AsteroidDefinition = null
+	return true
 
-	for entry: AsteroidSpawn in spawn_entries:
-		var weight: float = entry.weight_at(distance)
+func _activate_radius() -> float:
+	return view_radius() + activate_margin
 
-		if weight <= 0.0:
+func _sectors_near(point: Vector2, radius: float) -> Array[Vector2i]:
+	var low: Vector2i = _sector_of(point - Vector2.ONE * radius)
+	var high: Vector2i = _sector_of(point + Vector2.ONE * radius)
+	var result: Array[Vector2i] = []
+
+	for x: int in range(low.x, high.x + 1):
+		for y: int in range(low.y, high.y + 1):
+			var sector: Vector2i = Vector2i(x, y)
+
+			if _distance_to_sector(point, sector) <= radius:
+				result.append(sector)
+
+	return result
+
+func _sector_of(point: Vector2) -> Vector2i:
+	return Vector2i((point / sector_size).floor())
+
+func _sector_rect(sector: Vector2i) -> Rect2:
+	return Rect2(Vector2(sector) * sector_size, Vector2.ONE * sector_size)
+
+func _distance_to_sector(point: Vector2, sector: Vector2i) -> float:
+	var rect: Rect2 = _sector_rect(sector)
+
+	return point.distance_to(point.clamp(rect.position, rect.end))
+
+func _validate_contents() -> void:
+	if contents.is_empty():
+		push_warning("AsteroidField has no sector contents; the field will be empty.")
+
+	for n: int in contents.size():
+		if contents[n] == null:
+			push_error("AsteroidField: sector content %d is empty." % n)
 			continue
 
-		last = entry.asteroid_def
-		roll -= weight
-
-		if roll <= 0.0:
-			return entry.asteroid_def
-
-	return last
-
-func view_radius() -> float:
-	var view: Vector2 = get_viewport_rect().size
-	var camera: Camera2D = get_viewport().get_camera_2d()
-
-	if camera != null:
-		view /= camera.zoom
-
-	return view.length() * 0.5
+		for problem: String in contents[n].validate():
+			push_error("AsteroidField: sector content %d: %s" % [n, problem])
 
 func _track(asteroid: Asteroid) -> void:
 	if _asteroids.has(asteroid):

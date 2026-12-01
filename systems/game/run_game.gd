@@ -3,6 +3,7 @@ extends Node2D
 @export var return_hold_time: float = 3.0
 @export var death_delay: float = 1.5
 @export var contract_done_alert_time: float = 4.0
+@export var set_piece_clearance: float = 60.0
 
 @export_group("Markers")
 @export var objective_marker: MarkerStyle
@@ -29,8 +30,12 @@ func _ready() -> void:
 
 	var origin: Vector2 = _player.global_position
 	_current_contract = ContractRun.new(Session.current_contract, _player, Session.cargo, origin)
-
 	_field.start_distance = Session.current_contract.tier * _field.tier_step
+
+
+	if not Session.current_contract.sector_contents.is_empty():
+		_field.contents = Session.current_contract.sector_contents
+
 	_spawn_set_pieces(Session.current_contract, origin)
 	_field.start()
 
@@ -89,6 +94,7 @@ func _spawn_set_pieces(contract: ContractDefinition, origin: Vector2) -> void:
 		var asteroid: Asteroid = _field.place(blueprints[n], origin + piece.position, deg_to_rad(piece.rotation_degrees), piece.velocity, piece.angular_velocity)
 
 		_field.pin(asteroid)
+		_field.reserve(origin + piece.position, piece.asteroid_def.bounding_radius() + set_piece_clearance)
 
 		if piece.tag != &"":
 			_current_contract.register_target(piece.tag, asteroid)

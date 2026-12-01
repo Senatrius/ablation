@@ -42,6 +42,9 @@ class_name AsteroidDefinition extends ContentDefinition
 @export_group("Generation")
 @export var passes: Array[GenerationPass] = []
 
+func bounding_radius() -> float:
+	return maxf(width, height) * 0.5
+
 func resolve_materials(tier: int) -> Array[MaterialDefinition]:
 	if ladder == null:
 		return materials.duplicate()
