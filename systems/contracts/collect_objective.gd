@@ -2,6 +2,7 @@ class_name CollectObjective extends Objective
 
 @export var resource: StringName
 @export var amount_kg: float = 50.0
+@export var hint_tag: StringName
 
 var _cargo: Cargo
 var _needed: int = 0
@@ -18,6 +19,23 @@ func _begin(run: ContractRun) -> void:
 func _end() -> void:
 	if _cargo != null and _cargo.changed.is_connected(_check):
 		_cargo.changed.disconnect(_check)
+
+func marker_positions(run: ContractRun) -> Array[Vector2]:
+	if hint_tag == &"":
+		return []
+
+	var result: Array[Vector2] = []
+
+	for target: Node2D in run.targets(hint_tag):
+		result.append(target.global_position)
+
+	return result
+
+func target_tags() -> Array[StringName]:
+	if hint_tag == &"":
+		return []
+
+	return [hint_tag]
 
 func progress_text() -> String:
 	return "%s / %s" % [Mass.format(_have), Mass.format(_needed)]

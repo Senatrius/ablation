@@ -58,13 +58,8 @@ func _on_fragment_spawned(fragment: Asteroid) -> void:
 func _untrack(body: Asteroid) -> void:
 	_bodies.erase(body)
 
-# One arrow per objective: the biggest remaining piece. Pointing at every fragment would clutter the edge.
 func marker_positions(_run: ContractRun) -> Array[Vector2]:
-	var largest: Asteroid = null
-
-	for body: Asteroid in _bodies:
-		if largest == null or body.solid_cell_count() > largest.solid_cell_count():
-			largest = body
+	var largest: Asteroid = Asteroid.largest_of(_bodies)
 
 	if largest == null:
 		return []

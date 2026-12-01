@@ -1,6 +1,7 @@
 extends Control
 
 @onready var storage_label: Label = %StorageLabel
+@onready var hint_label: Label = %HintLabel
 @onready var upgrade_rows: VBoxContainer = %UpgradeRows
 @onready var play_button: Button = %PlayButton
 @onready var refund_button: Button = %RefundButton
@@ -10,16 +11,14 @@ extends Control
 var _refresh_queued: bool = false
 
 func _ready() -> void:
-	#play_button.pressed.connect(Session.start_run)
-	play_button.pressed.connect(Session.start_contract.bind(Session.find_contract(&"first-job")))
+	play_button.pressed.connect(Session.start_run)
 	refund_button.pressed.connect(Session.refund_upgrades)
 	grant_button.pressed.connect(Session.debug_grant.bind(Mass.from_kg(10)))
 	grant_button.visible = OS.is_debug_build()
 
 	Session.storage_changed.connect(_queue_refresh)
 	Session.upgrades_changed.connect(_queue_refresh)
-
-	play_button.grab_focus()
+	Session.contracts_changed.connect(_queue_refresh)
 
 	delete_save_button.pressed.connect(Session.wipe_save)
 	delete_save_button.visible = OS.is_debug_build()
@@ -36,6 +35,8 @@ func _queue_refresh() -> void:
 func _refresh() -> void:
 	_refresh_queued = false
 	storage_label.text = _storage_text()
+	play_button.visible = Session.free_play_unlocked
+	hint_label.visible = Session.tutorial_complete() and not Session.free_play_unlocked
 
 	for child: Node in upgrade_rows.get_children():
 		upgrade_rows.remove_child(child)
@@ -72,7 +73,7 @@ func _make_row(upgrade: UpgradeDefinition) -> Control:
 		button.disabled = true
 	else:
 		lines.append(next.description)
-		lines.append("Cost: %s" % _cost_text(next.cost_grams()))
+		lines.append("Cost: %s" % Mass.format_amounts(next.cost_grams()))
 		button.text = "Buy"
 		button.disabled = not Session.can_afford(next.cost_grams())
 		button.pressed.connect(Session.buy.bind(upgrade))
@@ -81,14 +82,6 @@ func _make_row(upgrade: UpgradeDefinition) -> Control:
 	row.add_child(info)
 	row.add_child(button)
 	return row
-
-func _cost_text(cost: Dictionary[StringName, int]) -> String:
-	var parts: PackedStringArray = PackedStringArray()
-
-	for id: StringName in cost:
-		parts.append("%s %s" % [id, Mass.format(cost[id])])
-
-	return ", ".join(parts)
 
 func _requirements_text(upgrade: UpgradeDefinition) -> String:
 	var parts: PackedStringArray = PackedStringArray()

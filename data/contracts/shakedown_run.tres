@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="ContractDefinition" format=3]
+
+[ext_resource type="Script" uid="uid://b572ehlp0na05" path="res://systems/contracts/objective.gd" id="1_obj"]
+[ext_resource type="Script" uid="uid://3a1eiyl67r5l" path="res://resources/contract_definition.gd" id="2_def"]
+[ext_resource type="Script" uid="uid://bipowqi75c7sw" path="res://systems/contracts/reach_objective.gd" id="3_reach"]
+[ext_resource type="Script" uid="uid://e4nvxyqwm5qr" path="res://systems/contracts/collect_objective.gd" id="4_collect"]
+[ext_resource type="Script" uid="uid://0jrgsuyvqtvu" path="res://systems/contracts/destroy_objective.gd" id="5_destroy"]
+[ext_resource type="Script" uid="uid://dc3muq77bnhtl" path="res://resources/setpiece.gd" id="6_piece"]
+[ext_resource type="Resource" uid="uid://d2iaunjbus0ld" path="res://data/asteroids/medium.tres" id="7_medium"]
+
+[sub_resource type="Resource" id="Resource_reach"]
+script = ExtResource("3_reach")
+position = Vector2(0, -450)
+radius = 96.0
+instruction = "Fly to the marked coordinates"
+
+[sub_resource type="Resource" id="Resource_break"]
+script = ExtResource("5_destroy")
+target_tag = &"practice-rock"
+instruction = "Break up the marked asteroid"
+
+[sub_resource type="Resource" id="Resource_stone"]
+script = ExtResource("4_collect")
+resource = &"stone"
+amount_kg = 50.0
+instruction = "Collect 50 kg of stone"
+
+[sub_resource type="Resource" id="Resource_rock"]
+script = ExtResource("6_piece")
+tag = &"practice-rock"
+asteroid_def = ExtResource("7_medium")
+position = Vector2(0, -650)
+gen_seed = 6
+
+[resource]
+script = ExtResource("2_def")
+client = "Orbital Works Training Office"
+tutorial = true
+sequential = true
+objectives = Array[ExtResource("1_obj")]([SubResource("Resource_reach"), SubResource("Resource_break"), SubResource("Resource_stone")])
+rewards_kg = Dictionary[StringName, float]({
+&"stone": 450.0
+})
+set_pieces = Array[ExtResource("6_piece")]([SubResource("Resource_rock")])
+id = &"shakedown-run"
+display_name = "Shakedown Run"
+description = "Before we trust you with a client, show us you can fly and cut. Head to the marker, break the practice rock, bring back some stone. Hold R to return when you're done."

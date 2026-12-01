@@ -454,6 +454,15 @@ func _apply_collision(pieces: Array[PackedVector2Array]) -> void:
 
 		shape_owner_add_shape(_shape_owner, convex)
 
+static func largest_of(bodies: Array[Asteroid]) -> Asteroid:
+	var result: Asteroid = null
+
+	for body: Asteroid in bodies:
+		if result == null or body.solid_cell_count() > result.solid_cell_count():
+			result = body
+
+	return result
+
 static func collision_pieces_from(image: Image, grid_size: Vector2i) -> Array[PackedVector2Array]:
 	var bitmap: BitMap = BitMap.new()
 	var pieces: Array[PackedVector2Array] = []

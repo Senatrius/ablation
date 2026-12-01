@@ -5,7 +5,7 @@ signal upgrades_changed
 signal contracts_changed
 
 const SAVE_PATH: String = "user://save_files/save.json"
-const SAVE_VERSION: int = 3
+const SAVE_VERSION: int = 4
 const CONTRACT_PATH: String = "res://data/contracts"
 const HUB_SCENE: String = "uid://d1w5n631p8hf2"
 const GAME_SCENE: String = "uid://dkw67lh51fmdc"
@@ -21,6 +21,7 @@ var known_resources: Array[StringName] = []
 var contracts: Array[ContractDefinition] = []
 var completed_contracts: Dictionary[StringName, int] = {}
 var current_contract: ContractDefinition = null
+var free_play_unlocked: bool = false
 
 func _ready() -> void:
 	cargo.changed.connect(_note_discoveries)
@@ -87,6 +88,8 @@ func buy(upgrade: UpgradeDefinition) -> bool:
 	for id: StringName in next.cost_grams():
 		storage[id] -= next.cost_grams()[id]
 
+	_check_unlocks()
+
 	upgrade_levels[upgrade.id] = level_of(upgrade) + 1
 	storage_changed.emit()
 	upgrades_changed.emit()
@@ -112,6 +115,9 @@ func times_completed(contract: ContractDefinition) -> int:
 	return completed_contracts.get(contract.id, 0)
 
 func is_contract_available(contract: ContractDefinition) -> bool:
+	if not contract.tutorial and not free_play_unlocked:
+		return false
+
 	if not contract.repeatable and times_completed(contract) > 0:
 		return false
 
@@ -121,7 +127,25 @@ func is_contract_available(contract: ContractDefinition) -> bool:
 
 	return true
 
+func tutorial_complete() -> bool:
+	for contract: ContractDefinition in contracts:
+		if contract.tutorial and times_completed(contract) == 0:
+			return false
+
+	return true
+
+func _check_unlocks() -> void:
+	if free_play_unlocked or not tutorial_complete():
+		return
+
+	if upgrade_levels.values().any(func(level: int) -> bool: return level > 0):
+		free_play_unlocked = true
+
 func start_run() -> void:
+	if not free_play_unlocked:
+		push_warning("Free play isn't unlocked yet.")
+		return
+
 	_launch(null)
 
 func start_contract(contract: ContractDefinition) -> void:
@@ -169,6 +193,8 @@ func _complete_contract(contract: ContractDefinition) -> void:
 	for id: StringName in rewards:
 		storage[id] = storage.get(id, 0) + rewards[id]
 		discovered[id] = true
+
+	_check_unlocks()
 
 	contracts_changed.emit()
 
@@ -234,7 +260,8 @@ func save_game() -> void:
 		"storage": _string_keys(storage),
 		"upgrades": _string_keys(upgrade_levels),
 		"discovered": discovered.keys().map(func(id: StringName) -> String: return String(id)),
-		"contracts": _string_keys(completed_contracts)
+		"contracts": _string_keys(completed_contracts),
+		"free_play": free_play_unlocked
 	}
 
 	var version: int = int(data.get("version", 0))
@@ -270,6 +297,7 @@ func wipe_save() -> void:
 	upgrade_levels.clear()
 	discovered.clear()
 	completed_contracts.clear()
+	free_play_unlocked = false
 	DirAccess.remove_absolute(SAVE_PATH)
 
 	storage_changed.emit()
@@ -327,6 +355,8 @@ func _load_game() -> void:
 			continue
 
 		completed_contracts[contract.id] = maxi(int(saved_contracts[key]), 0)
+
+	free_play_unlocked = bool(data.get("free_play", version < 4))
 
 static func _string_keys(source: Dictionary) -> Dictionary:
 	var result: Dictionary = {}

@@ -1,7 +1,7 @@
 class_name ContractDefinition extends ContentDefinition
 
 @export var client: String
-
+@export var tutorial: bool = false
 @export var requires: Array[StringName] = []
 @export var repeatable: bool = false
 @export var sequential: bool = false
@@ -59,6 +59,9 @@ func validate(known_resources: Array[StringName], contract_ids: Array[StringName
 		for tag: StringName in objective.target_tags():
 			if not set_piece_tags.has(tag):
 				problems.append(prefix + "objective %d targets tag '%s', but no set piece has it." % [n, tag])
+
+	if tutorial and repeatable:
+		problems.append(prefix + "is a tutorial but repeatable; tutorials are one-off.")
 
 	for required: StringName in requires:
 		if required == id:

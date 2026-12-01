@@ -5,6 +5,14 @@ const GRAMS_PER_KG: int = 1000
 static func from_kg(kg: float) -> int:
 	return roundi(kg * GRAMS_PER_KG)
 
+static func format_amounts(amounts: Dictionary[StringName, int]) -> String:
+	var parts: PackedStringArray = PackedStringArray()
+
+	for id: StringName in amounts:
+		parts.append("%s %s" % [id, format(amounts[id])])
+
+	return ", ".join(parts)
+
 static func format(grams: int, step: int = 10) -> String:
 	var rounded: int = roundi(float(grams) / step) * step
 

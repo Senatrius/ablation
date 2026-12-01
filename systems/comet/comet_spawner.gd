@@ -63,7 +63,6 @@ func _physics_process(delta: float) -> void:
 	if _rng.randf() < comets_per_minute * delta / 60.0:
 		_announce()
 
-## The incoming direction during the warning, then the largest piece while it's still approaching.
 func marker_positions() -> Array[Vector2]:
 	if not is_instance_valid(_player):
 		return []
@@ -73,13 +72,10 @@ func marker_positions() -> Array[Vector2]:
 	if _incoming:
 		return [ship + _incoming_from * (field.view_radius() + spawn_margin)]
 
-	var largest: Asteroid = null
+	var approaching: Array[Asteroid] = []
+	approaching.assign(_bodies.filter(func(body: Asteroid) -> bool: return body.linear_velocity.dot(ship - body.global_position) > 0.0))
 
-	for body: Asteroid in _bodies:
-		var approaching: bool = body.linear_velocity.dot(ship - body.global_position) > 0.0
-
-		if approaching and (largest == null or body.solid_cell_count() > largest.solid_cell_count()):
-			largest = body
+	var largest: Asteroid = Asteroid.largest_of(approaching)
 
 	if largest == null:
 		return []
