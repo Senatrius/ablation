@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://bql3nlpso2ti4" path="res://systems/game/run_game.gd" id="1_1bbt8"]
 [ext_resource type="Script" uid="uid://bu4ysrmwmj24b" path="res://systems/hud/marker_style.gd" id="2_bji65"]
 [ext_resource type="Texture2D" uid="uid://cbj0hplcgcfv6" path="res://assets/bg.jpeg" id="2_tmmwb"]
-[ext_resource type="Script" uid="uid://bn0gtgjbsh0rp" path="res://systems/gameplay/asteroid_field.gd" id="3_8q2b7"]
+[ext_resource type="Script" uid="uid://cafbsqgoxkjk5" path="res://systems/gameplay/asteroid_field.gd" id="3_8q2b7"]
 [ext_resource type="PackedScene" uid="uid://c56w6p0iuiq1l" path="res://systems/asteroid/asteroid.tscn" id="4_bji65"]
 [ext_resource type="Script" uid="uid://djoaj2442va56" path="res://resources/asteroid_spawn.gd" id="5_xiu72"]
 [ext_resource type="Resource" uid="uid://dflvt2tvvnwcf" path="res://data/asteroids/spawn/small.tres" id="6_lm8ym"]
@@ -12,6 +12,10 @@
 [ext_resource type="Script" uid="uid://bvy1gqegt3kh5" path="res://systems/comet/comet_spawner.gd" id="8_tmmwb"]
 [ext_resource type="Resource" uid="uid://cxyqvkmp72snw" path="res://data/asteroids/comet.tres" id="9_8q2b7"]
 [ext_resource type="PackedScene" uid="uid://c1aauxvedko4w" path="res://systems/hud/hud.tscn" id="9_c3qml"]
+[ext_resource type="Script" uid="uid://dneoc8hi3p6b6" path="res://resources/sector_content.gd" id="9_rbjob"]
+[ext_resource type="Resource" path="res://data/field/cluster.tres" id="10_c3qml"]
+[ext_resource type="Resource" uid="uid://br5gyehvqv5tc" path="res://data/field/empty.tres" id="11_4rplm"]
+[ext_resource type="Resource" uid="uid://c47qwrfr2cw5i" path="res://data/field/loners.tres" id="12_xeqeb"]
 
 [sub_resource type="Resource" id="Resource_82dl7"]
 script = ExtResource("2_bji65")
@@ -43,7 +47,7 @@ texture = ExtResource("2_tmmwb")
 script = ExtResource("3_8q2b7")
 asteroid_scene = ExtResource("4_bji65")
 spawn_entries = Array[ExtResource("5_xiu72")]([ExtResource("6_lm8ym"), ExtResource("7_c48gv")])
-print_timings = true
+contents = Array[ExtResource("9_rbjob")]([ExtResource("10_c3qml"), ExtResource("11_4rplm"), ExtResource("12_xeqeb")])
 
 [node name="CometSpawner" type="Node2D" parent="." unique_id=1404346394 node_paths=PackedStringArray("field")]
 script = ExtResource("8_tmmwb")

@@ -7,7 +7,8 @@ class_name AsteroidField extends Node2D
 @export_group("Sectors")
 @export var sector_size: float = 1000.0
 @export var activate_margin: float = 500.0
-@export var forget_distance: float = 2000.0
+@export var freeze_distance: float = 2000.0
+@export_range(1, 1000, 1, "or_greater") var max_frozen_sectors: int = 100
 @export var safe_radius: float = 200.0
 @export var spawns_per_frame: int = 2
 
@@ -37,6 +38,8 @@ var _world_seed: int = 0
 var _largest_radius: float = 0.0
 var _reservations: Array[Reservation] = []
 var _active: Dictionary[Vector2i, bool] = {}
+var _planned: Dictionary[Vector2i, bool] = {}
+var _frozen: Dictionary[Vector2i, Array] = {}
 var _batches: Array[Batch] = []
 var _ready_placements: Array[SectorPlan.Placement] = []
 
@@ -74,12 +77,16 @@ func _exit_tree() -> void:
 
 	_batches.clear()
 
+
+	for sector: Vector2i in _frozen.keys():
+		_free_frozen(sector)
+
 func _physics_process(_delta: float) -> void:
 	if not _started or not is_instance_valid(_player):
 		return
 
 	_update_sectors()
-	_despawn_orphans()
+	_freeze_orphans()
 	_collect_batches()
 	_place_ready()
 
@@ -165,6 +172,7 @@ func _prepopulate() -> void:
 
 	for sector: Vector2i in _sectors_near(_player.global_position, _activate_radius()):
 		_active[sector] = true
+		_planned[sector] = true
 		placements.append_array(_plan_sector(sector))
 
 	if placements.is_empty():
@@ -192,14 +200,21 @@ func _update_sectors() -> void:
 		if not _active.has(sector):
 			_activate(sector)
 
-	var forget_at: float = maxf(forget_distance, _activate_radius() + sector_size * 0.5)
+	var freeze_at: float = maxf(freeze_distance, _activate_radius() + sector_size * 0.5)
 
 	for sector: Vector2i in _active.keys():
-		if _distance_to_sector(here, sector) > forget_at:
+		if _distance_to_sector(here, sector) > freeze_at:
 			_active.erase(sector)
 
 func _activate(sector: Vector2i) -> void:
 	_active[sector] = true
+
+	_thaw(sector)
+
+	if _planned.has(sector):
+		return
+
+	_planned[sector] = true
 
 	var placements: Array[SectorPlan.Placement] = _plan_sector(sector)
 
@@ -226,9 +241,6 @@ func _collect_batches() -> void:
 		WorkerThreadPool.wait_for_group_task_completion(batch.group)
 		_batches.remove_at(n)
 
-		if not _active.has(batch.sector):
-			continue
-
 		if print_timings:
 			for placement: SectorPlan.Placement in batch.placements:
 				print("%s: %.1f ms %s" % [placement.definition.id, placement.blueprint.total_ms(), placement.blueprint.timings])
@@ -241,7 +253,7 @@ func _place_ready() -> void:
 	while placed < spawns_per_frame and not _ready_placements.is_empty():
 		var placement: SectorPlan.Placement = _ready_placements.pop_front()
 
-		if _active.has(placement.sector) and _place_planned(placement):
+		if _place_planned(placement):
 			placed += 1
 
 func _place_planned(placement: SectorPlan.Placement) -> bool:
@@ -252,15 +264,49 @@ func _place_planned(placement: SectorPlan.Placement) -> bool:
 
 	return true
 
-func _despawn_orphans() -> void:
+func _freeze_orphans() -> void:
 	for n: int in range(_asteroids.size() - 1, -1, -1):
 		var asteroid: Asteroid = _asteroids[n]
 
-		if _pinned.has(asteroid):
+		if _pinned.has(asteroid) or asteroid.is_queued_for_deletion():
 			continue
 
-		if not _active.has(_sector_of(asteroid.global_position)):
-			asteroid.queue_free()
+		var sector: Vector2i = _sector_of(asteroid.global_position)
+
+		if not _active.has(sector):
+			_freeze(asteroid, sector)
+
+func _freeze(asteroid: Asteroid, sector: Vector2i) -> void:
+	remove_child(asteroid)
+
+	var stored: Array = _frozen.get(sector, [])
+	_frozen.erase(sector)
+	stored.append(asteroid)
+	_frozen[sector] = stored
+
+	while _frozen.size() > max_frozen_sectors:
+		var oldest: Vector2i = _frozen.keys()[0]
+		_free_frozen(oldest)
+		_planned.erase(oldest)
+
+func _thaw(sector: Vector2i) -> void:
+	if not _frozen.has(sector):
+		return
+
+	for entry: Variant in _frozen[sector]:
+		if is_instance_valid(entry):
+			var asteroid: Asteroid = entry
+			add_child(asteroid)
+			_track(asteroid)
+
+	_frozen.erase(sector)
+
+func _free_frozen(sector: Vector2i) -> void:
+	for entry: Variant in _frozen[sector]:
+		if is_instance_valid(entry):
+			(entry as Asteroid).free()
+
+	_frozen.erase(sector)
 
 func _is_clear(point: Vector2, radius: float) -> bool:
 	for asteroid: Asteroid in _asteroids:
@@ -320,7 +366,7 @@ func _track(asteroid: Asteroid) -> void:
 	if not asteroid.fragment_spawned.is_connected(_track):
 		asteroid.fragment_spawned.connect(_track)
 
-	asteroid.tree_exiting.connect(_untrack.bind(asteroid))
+	asteroid.tree_exiting.connect(_untrack.bind(asteroid), CONNECT_ONE_SHOT)
 
 func _untrack(asteroid: Asteroid) -> void:
 	_asteroids.erase(asteroid)
