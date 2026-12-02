@@ -3,6 +3,7 @@ class_name AsteroidField extends Node2D
 @export var asteroid_scene: PackedScene
 @export var spawn_entries: Array[AsteroidSpawn] = []
 @export var contents: Array[SectorContent] = []
+@export var overlays: Array[SectorContent] = []
 
 @export_group("Sectors")
 @export var sector_size: float = 1000.0
@@ -47,8 +48,7 @@ func _ready() -> void:
 	_rng.randomize()
 	_world_seed = _rng.randi()
 
-	for entry: AsteroidSpawn in spawn_entries:
-		_largest_radius = maxf(_largest_radius, entry.asteroid_def.bounding_radius())
+	_largest_radius = largest_radius_of(spawn_entries)
 
 	_player = get_tree().get_first_node_in_group("player") as RigidBody2D
 
@@ -123,6 +123,21 @@ func tracked_asteroids() -> Array[Asteroid]:
 func largest_radius() -> float:
 	return _largest_radius
 
+
+static func largest_radius_of(entries: Array[AsteroidSpawn]) -> float:
+	var result: float = 0.0
+
+	for entry: AsteroidSpawn in entries:
+		result = maxf(result, entry.asteroid_def.bounding_radius())
+
+	return result
+
+func origin() -> Vector2:
+	return _origin
+
+func world_seed() -> int:
+	return _world_seed
+
 func reserve(centre: Vector2, radius: float) -> void:
 	var reservation: Reservation = Reservation.new()
 	reservation.centre = centre
@@ -186,9 +201,23 @@ func _prepopulate() -> void:
 
 func _plan_sector(sector: Vector2i) -> Array[SectorPlan.Placement]:
 	var plan: SectorPlan = SectorPlan.new(self, sector, _sector_rect(sector), hash([_world_seed, sector.x, sector.y]))
+	var claimed: bool = false
+
+	for overlay: SectorContent in overlays:
+		var before: int = plan.placements.size()
+		plan.content = overlay
+		overlay.plan(plan)
+
+		if overlay.exclusive and plan.placements.size() > before:
+			claimed = true
+
+	if claimed:
+		return plan.placements
+
 	var content: SectorContent = DistanceWeighted.pick(contents, distance_from_start(plan.bounds.get_center()), plan.rng) as SectorContent
 
 	if content != null:
+		plan.content = content
 		content.plan(plan)
 
 	return plan.placements
@@ -349,13 +378,17 @@ func _validate_contents() -> void:
 	if contents.is_empty():
 		push_warning("AsteroidField has no sector contents; the field will be empty.")
 
-	for n: int in contents.size():
-		if contents[n] == null:
-			push_error("AsteroidField: sector content %d is empty." % n)
+		_validate_list(contents, "sector content")
+	_validate_list(overlays, "overlay")
+
+func _validate_list(list: Array[SectorContent], label: String) -> void:
+	for n: int in list.size():
+		if list[n] == null:
+			push_error("AsteroidField: %s %d is empty." % [label, n])
 			continue
 
-		for problem: String in contents[n].validate():
-			push_error("AsteroidField: sector content %d: %s" % [n, problem])
+		for problem: String in list[n].validate():
+			push_error("AsteroidField: %s %d: %s" % [label, n, problem])
 
 func _track(asteroid: Asteroid) -> void:
 	if _asteroids.has(asteroid):

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="LandmarkContent" format=3]
+
+[ext_resource type="Script" path="res://resources/landmark_content.gd" id="1_content"]
+[ext_resource type="Script" path="res://resources/asteroid_spawn.gd" id="2_spawn"]
+[ext_resource type="Resource" path="res://data/asteroids/spawn/large.tres" id="3_large"]
+
+[resource]
+script = ExtResource("1_content")
+spawn_weight = 0.06
+min_distance = 1500.0
+rotation_speed = 0.08
+drift_speed = 4.0
+centrepieces = Array[ExtResource("2_spawn")]([ExtResource("3_large")])

@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="AsteroidSpawn" format=3]
+
+[ext_resource type="Script" path="res://resources/asteroid_spawn.gd" id="1_spawn"]
+[ext_resource type="Resource" path="res://data/asteroids/large.tres" id="2_def"]
+
+[resource]
+script = ExtResource("1_spawn")
+asteroid_def = ExtResource("2_def")

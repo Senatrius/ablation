@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="AsteroidDefinition" format=3]
+
+[ext_resource type="Script" path="res://resources/asteroid_definition.gd" id="1_def"]
+[ext_resource type="Resource" path="res://data/asteroids/ladder.tres" id="2_ladder"]
+
+[resource]
+script = ExtResource("1_def")
+width = 22
+height = 28
+frequency = 0.8
+fractal_type = 1
+gain = 0.3
+octaves = 2
+chunk_size = 3.5
+min_chunk_cells = 6
+ladder = ExtResource("2_ladder")
+layer_steps = PackedInt32Array(0)
+min_fragment_cells = 12
+id = &"tiny-asteroid"
+display_name = "Tiny Asteroid"

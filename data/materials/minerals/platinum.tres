@@ -10,4 +10,6 @@ colours = PackedColorArray(0.6361079, 0.6980496, 0.74100226, 1, 0.6924862, 0.774
 yields = &"platinum"
 grain_size = 3.0
 kg_per_cell = 0.8
+id = &"platinum-ore"
+display_name = "Platinum Ore"
 metadata/_custom_type_script = "uid://jpym26b3k13k"

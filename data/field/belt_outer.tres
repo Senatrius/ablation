@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="RingBeltContent" format=3]
+
+[ext_resource type="Script" path="res://resources/ring_belt_content.gd" id="1_content"]
+
+[resource]
+script = ExtResource("1_content")
+radius = 9000.0
+width = 700.0
+spacing = 75.0
+opening_count = 4
+wobble = 220.0
+wobble_waves = 7

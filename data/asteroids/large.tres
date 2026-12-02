@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="AsteroidDefinition" format=3 uid="uid://2cwrap5tx64h"]
+
+[ext_resource type="Script" uid="uid://cd5dnoko1i4s8" path="res://resources/asteroid_definition.gd" id="1_def"]
+[ext_resource type="Resource" uid="uid://47ubqy0gdsgc" path="res://data/asteroids/ladder.tres" id="2_ladder"]
+[ext_resource type="Script" uid="uid://jpym26b3k13k" path="res://resources/material_definition.gd" id="2_oi48s"]
+[ext_resource type="Script" uid="uid://dj00bpyu882fq" path="res://systems/generators/generation_pass.gd" id="3_pass"]
+[ext_resource type="Script" uid="uid://nal4k2d4fclk" path="res://systems/generators/ore_vein_pass.gd" id="4_vein"]
+[ext_resource type="Script" uid="uid://c33em3pwdrqaa" path="res://systems/generators/volatile_pocket_pass.gd" id="5_pocket"]
+[ext_resource type="Resource" uid="uid://cunpusp2iyg8n" path="res://data/materials/volatile_gas.tres" id="6_gas"]
+[ext_resource type="Resource" uid="uid://dfkc1q0hibebs" path="res://data/materials/minerals/iron.tres" id="7_iron"]
+[ext_resource type="Resource" uid="uid://bdfw4gy5go7fr" path="res://data/materials/minerals/copper.tres" id="8_copper"]
+[ext_resource type="Resource" uid="uid://c4n8cq3q4oknn" path="res://data/materials/minerals/gold.tres" id="9_gold"]
+[ext_resource type="Resource" uid="uid://dc6qoc8ipybvv" path="res://data/materials/minerals/platinum.tres" id="10_plat"]
+
+[sub_resource type="Resource" id="Resource_pockets"]
+script = ExtResource("5_pocket")
+material = ExtResource("6_gas")
+chance = 0.6
+depth_range = Vector2(0.3, 0.7)
+
+[sub_resource type="Resource" id="Resource_iron"]
+script = ExtResource("4_vein")
+ore = ExtResource("7_iron")
+chance = 0.9
+coverage = 0.3
+
+[sub_resource type="Resource" id="Resource_copper"]
+script = ExtResource("4_vein")
+ore = ExtResource("8_copper")
+chance = 0.7
+coverage = 0.3
+
+[sub_resource type="Resource" id="Resource_gold"]
+script = ExtResource("4_vein")
+ore = ExtResource("9_gold")
+chance = 0.6
+coverage = 0.3
+depth_range = Vector2(0.3, 0.9)
+
+[sub_resource type="Resource" id="Resource_platinum"]
+script = ExtResource("4_vein")
+ore = ExtResource("10_plat")
+chance = 0.4
+min_tier = 1
+coverage = 0.25
+depth_range = Vector2(0.5, 0.95)
+
+[resource]
+script = ExtResource("1_def")
+width = 210
+height = 260
+layer_boundaries = Array[float]([0.75, 0.45, 0.2])
+layer_variation = Array[float]([0.6, 0.3, 0.2])
+frequency = 0.45
+fractal_type = 1
+gain = 0.25
+octaves = 3
+chunk_size = 7.5
+ladder = ExtResource("2_ladder")
+layer_steps = PackedInt32Array(0, 1, 2, 3)
+min_fragment_cells = 80
+passes = Array[ExtResource("3_pass")]([SubResource("Resource_pockets"), SubResource("Resource_iron"), SubResource("Resource_copper"), SubResource("Resource_gold"), SubResource("Resource_platinum")])
+id = &"large-asteroid"
+display_name = "Large Asteroid"

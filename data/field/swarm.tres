@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ClusterContent" format=3]
+
+[ext_resource type="Script" path="res://resources/cluster_content.gd" id="1_content"]
+[ext_resource type="Script" path="res://resources/asteroid_spawn.gd" id="2_spawn"]
+[ext_resource type="Resource" path="res://data/asteroids/spawn/tiny.tres" id="3_tiny"]
+
+[resource]
+script = ExtResource("1_content")
+spawn_weight = 0.12
+asteroids = Array[ExtResource("2_spawn")]([ExtResource("3_tiny")])
+max_tier = 1
+drift_speed = 6.0
+count_min = 22
+count_max = 40
+radius_min = 220.0
+radius_max = 380.0
+gap = 6.0

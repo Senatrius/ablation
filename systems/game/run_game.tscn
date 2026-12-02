@@ -16,6 +16,10 @@
 [ext_resource type="Resource" path="res://data/field/cluster.tres" id="10_c3qml"]
 [ext_resource type="Resource" uid="uid://br5gyehvqv5tc" path="res://data/field/empty.tres" id="11_4rplm"]
 [ext_resource type="Resource" uid="uid://c47qwrfr2cw5i" path="res://data/field/loners.tres" id="12_xeqeb"]
+[ext_resource type="Resource" path="res://data/field/landmark.tres" id="13_qur5x"]
+[ext_resource type="Resource" path="res://data/field/swarm.tres" id="14_8jitg"]
+[ext_resource type="Resource" path="res://data/field/belt_inner.tres" id="15_447c1"]
+[ext_resource type="Resource" path="res://data/field/belt_outer.tres" id="16_covdp"]
 
 [sub_resource type="Resource" id="Resource_82dl7"]
 script = ExtResource("2_bji65")
@@ -47,7 +51,8 @@ texture = ExtResource("2_tmmwb")
 script = ExtResource("3_8q2b7")
 asteroid_scene = ExtResource("4_bji65")
 spawn_entries = Array[ExtResource("5_xiu72")]([ExtResource("6_lm8ym"), ExtResource("7_c48gv")])
-contents = Array[ExtResource("9_rbjob")]([ExtResource("10_c3qml"), ExtResource("11_4rplm"), ExtResource("12_xeqeb")])
+contents = Array[ExtResource("9_rbjob")]([ExtResource("10_c3qml"), ExtResource("11_4rplm"), ExtResource("12_xeqeb"), ExtResource("13_qur5x"), ExtResource("14_8jitg")])
+overlays = Array[ExtResource("9_rbjob")]([ExtResource("15_447c1"), ExtResource("16_covdp")])
 
 [node name="CometSpawner" type="Node2D" parent="." unique_id=1404346394 node_paths=PackedStringArray("field")]
 script = ExtResource("8_tmmwb")
