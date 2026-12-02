@@ -1,12 +1,14 @@
 [gd_scene format=3 uid="uid://c1aauxvedko4w"]
 
 [ext_resource type="Script" uid="uid://cm45tycvycuau" path="res://systems/hud/hud.gd" id="1_822og"]
-[ext_resource type="Script" path="res://systems/hud/marker_layer.gd" id="2_mrkly"]
+[ext_resource type="Script" uid="uid://dxv7m1i05xr4s" path="res://systems/hud/marker_layer.gd" id="2_mrkly"]
+[ext_resource type="Script" uid="uid://dlg22gxyjmvds" path="res://systems/hud/minimap.gd" id="3_ncmq6"]
 
 [node name="HUD" type="CanvasLayer" unique_id=39533245]
 script = ExtResource("1_822og")
 
 [node name="MarkerLayer" type="Control" parent="." unique_id=1482093716]
+layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -14,6 +16,16 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("2_mrkly")
+
+[node name="Minimap" type="Control" parent="." unique_id=1965951013]
+layout_mode = 3
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -40.0
+offset_bottom = 40.0
+grow_horizontal = 0
+script = ExtResource("3_ncmq6")
 
 [node name="CargoLabel" type="Label" parent="." unique_id=454983915]
 anchors_preset = 2
@@ -41,10 +53,10 @@ grow_horizontal = 2
 horizontal_alignment = 1
 
 [node name="AlertLabel" type="Label" parent="." unique_id=93986795]
-offset_left = 395.0
-offset_top = 52.0
-offset_right = 435.0
-offset_bottom = 75.0
+offset_left = 404.0
+offset_top = 96.0
+offset_right = 444.0
+offset_bottom = 119.0
 
 [node name="ContractLabel" type="Label" parent="." unique_id=1171160464]
 offset_left = 435.0

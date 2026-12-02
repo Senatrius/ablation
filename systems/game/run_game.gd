@@ -9,6 +9,10 @@ extends Node2D
 @export var objective_marker: MarkerStyle
 @export var comet_marker: MarkerStyle
 
+@export_group("Minimap")
+@export var map_asteroid_color: Color = Color(0.7, 0.72, 0.78)
+@export var map_comet_color: Color = Color(0.4, 0.95, 1.0)
+
 @onready var _player: Player = $Player
 @onready var _hud: HUD = $HUD
 @onready var _field: AsteroidField = $AsteroidField
@@ -22,7 +26,10 @@ func _ready() -> void:
 	_player.destroyed.connect(_on_player_destroyed)
 
 	comet_spawner.comet_incoming.connect(func(from_direction: Vector2, seconds: float) -> void: _hud.show_alert("Comet incoming from the %s" % HUD.compass(from_direction), seconds))
-	_hud.markers.add_source(comet_spawner.marker_positions, comet_marker)
+	_hud.add_marker_source(comet_spawner.marker_positions, comet_marker)
+	_hud.minimap.follow(_player)
+	_hud.minimap.add_body_source(_field.tracked_asteroids, map_asteroid_color)
+	_hud.minimap.add_body_source(comet_spawner.bodies, map_comet_color)
 
 	if Session.current_contract == null:
 		_field.start()
@@ -41,7 +48,7 @@ func _ready() -> void:
 
 	_current_contract.all_completed.connect(_on_contract_completed)
 	_hud.show_contract(_current_contract)
-	_hud.markers.add_source(_current_contract.marker_positions, objective_marker)
+	_hud.add_marker_source(_current_contract.marker_positions, objective_marker)
 
 	_current_contract.start()
 

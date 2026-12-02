@@ -63,6 +63,9 @@ func _physics_process(delta: float) -> void:
 	if _rng.randf() < comets_per_minute * delta / 60.0:
 		_announce()
 
+func bodies() -> Array[Asteroid]:
+	return _bodies.duplicate()
+
 func marker_positions() -> Array[Vector2]:
 	if not is_instance_valid(_player):
 		return []

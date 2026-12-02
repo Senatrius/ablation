@@ -6,15 +6,22 @@ class_name HUD extends CanvasLayer
 @onready var alert_label: Label = $AlertLabel
 @onready var contract_label: Label = $ContractLabel
 @onready var markers: MarkerLayer = $MarkerLayer
+@onready var minimap: Minimap = $Minimap
 
+var _marker_registry: MarkerRegistry = MarkerRegistry.new()
 var _contract: ContractRun = null
 var _contract_refresh_queued: bool = false
 
 func _ready() -> void:
+	markers.registry = _marker_registry
+	minimap.registry = _marker_registry
 	contract_label.hide()
 	Session.cargo.changed.connect(_refresh)
 	_refresh()
 	return_label.hide()
+
+func add_marker_source(source: Callable, style: MarkerStyle) -> void:
+	_marker_registry.add_source(source, style)
 
 func show_return_progress(ratio: float) -> void:
 	return_label.visible = ratio > 0.0

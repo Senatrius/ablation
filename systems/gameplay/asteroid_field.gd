@@ -110,6 +110,9 @@ func pick_definition(distance: float, rng: RandomNumberGenerator) -> AsteroidDef
 
 	return entry.asteroid_def if entry != null else null
 
+func tracked_asteroids() -> Array[Asteroid]:
+	return _asteroids.duplicate()
+
 func largest_radius() -> float:
 	return _largest_radius
 

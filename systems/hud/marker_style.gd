@@ -5,3 +5,4 @@ class_name MarkerStyle extends Resource
 @export_range(0.0, 64.0, 1.0, "suffix:px") var edge_margin: float = 12.0
 @export var show_distance: bool = true
 @export var show_on_screen: bool = true
+@export var show_off_screen: bool = false
