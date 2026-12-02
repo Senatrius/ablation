@@ -8,13 +8,15 @@ point_count = 3
 
 [resource]
 script = ExtResource("1_h8vl7")
-engine_acceleration = 75.0
-max_speed = 150.0
-max_reverse_speed = 60.0
+engine_acceleration = 320.0
+max_speed = 160.0
+max_reverse_speed = 100.0
 acceleration_curve = SubResource("Curve_q27vv")
-max_turn_speed = 90.0
-turn_acceleration = 45.0
-turn_braking = 20.0
+max_turn_speed = 140.0
+turn_acceleration = 700.0
+turn_braking = 600.0
+coast_deceleration = 300.0
+lateral_grip = 600.0
 id = &"standard-core"
 display_name = "Standard Core"
 description = "A standard issue ship core suited for most everyday tasks."
